@@ -8,6 +8,9 @@ import '../../../leagues/presentation/providers/fixture_provider.dart';
 import '../../../players/presentation/pages/players_page.dart';
 import '../../../players/presentation/providers/player_provider.dart';
 import '../../../players/presentation/widgets/player_history_tab.dart';
+import '../../../players/presentation/providers/managed_player_action_provider.dart';
+import '../../../players/domain/services/managed_player_action_service.dart';
+import '../../../players/presentation/widgets/managed_player_offer_dialog.dart';
 import '../../../scouting/presentation/pages/scouting_page.dart';
 import '../../../leagues/presentation/pages/leagues_page.dart';
 import '../../../../core/providers/seeder_provider.dart';
@@ -381,6 +384,15 @@ class HomeContent extends ConsumerWidget {
       await simulationService.simulateWeek(currentSeason, currentWeek);
       await ref.read(gameDateProvider.notifier).advanceWeek();
       final updatedGameTime = ref.read(gameDateProvider);
+      final managedActionService = ref.read(managedPlayerActionServiceProvider);
+      final loanReturnMessages = await managedActionService.processLoanReturns(
+        season: updatedGameTime.season,
+        week: updatedGameTime.week,
+      );
+      final dueManagedOffers = await managedActionService.collectDueOffers(
+        season: updatedGameTime.season,
+        week: updatedGameTime.week,
+      );
       final relationshipReview =
           TransferEngine.isTransferWindowStarting(updatedGameTime.week)
           ? await ref
@@ -420,6 +432,25 @@ class HomeContent extends ConsumerWidget {
         loadingClosed = true;
       }
 
+      if (context.mounted && loanReturnMessages.isNotEmpty) {
+        await _showEventReviewDialog(
+          context,
+          title: 'Kiralık Güncellemesi',
+          messages: loanReturnMessages,
+        );
+      }
+
+      if (context.mounted && dueManagedOffers.isNotEmpty) {
+        final anyAccepted = await _showManagedActionOffers(
+          context,
+          dueManagedOffers,
+          updatedGameTime,
+        );
+        if (anyAccepted) {
+          _invalidateCoreGameProviders(ref);
+        }
+      }
+
       if (context.mounted && decision != null) {
         final applied = await showDialog<bool>(
           context: context,
@@ -441,9 +472,10 @@ class HomeContent extends ConsumerWidget {
         ref.invalidate(filteredPlayersProvider);
         ref.invalidate(playersByClubProvider);
         ref.invalidate(playersByAgentProvider(1));
-        await _showRelationshipReviewDialog(
+        await _showEventReviewDialog(
           context,
-          relationshipReview.messages,
+          title: 'Transfer Window Review',
+          messages: relationshipReview.messages,
         );
       }
     } catch (e) {
@@ -459,18 +491,54 @@ class HomeContent extends ConsumerWidget {
     }
   }
 
-  Future<void> _showRelationshipReviewDialog(
+  Future<bool> _showManagedActionOffers(
     BuildContext context,
-    List<String> messages,
-  ) {
+    List<ManagedPlayerActionOffer> dueManagedOffers,
+    GameTime gameTime,
+  ) async {
+    bool anyAccepted = false;
+
+    for (final offer in dueManagedOffers) {
+      final accepted = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) =>
+            ManagedPlayerOfferDialog(offer: offer, gameTime: gameTime),
+      );
+
+      if (accepted == true) {
+        anyAccepted = true;
+      }
+    }
+
+    return anyAccepted;
+  }
+
+  void _invalidateCoreGameProviders(WidgetRef ref) {
+    ref.invalidate(userAgentProvider);
+    ref.invalidate(filteredPlayersProvider);
+    ref.invalidate(playersByClubProvider);
+    ref.invalidate(playersByAgentProvider(1));
+    ref.invalidate(clubsProvider);
+    ref.invalidate(transferNeedsProvider);
+    ref.invalidate(buyNeedsProvider);
+    ref.invalidate(sellNeedsProvider);
+    ref.invalidate(completedTransfersProvider);
+    ref.invalidate(activeOffersProvider);
+    ref.invalidate(playerValueHistoryProvider);
+    ref.invalidate(playerCaHistoryProvider);
+  }
+
+  Future<void> _showEventReviewDialog(
+    BuildContext context, {
+    required String title,
+    required List<String> messages,
+  }) {
     return showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text(
-          'Transfer Window Review',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: Text(title, style: TextStyle(color: Colors.white)),
         content: SizedBox(
           width: 360,
           child: SingleChildScrollView(

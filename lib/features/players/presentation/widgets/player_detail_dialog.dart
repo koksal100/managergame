@@ -1,14 +1,18 @@
 import 'dart:ui'; // ImageFilter için gerekli
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/database_provider.dart';
 import '../../../../core/providers/repository_providers.dart';
+import '../../../../core/providers/game_date_provider.dart';
 import '../../../agents/providers/user_agent_provider.dart';
+import '../providers/managed_player_action_provider.dart';
+import '../../domain/services/managed_player_action_service.dart';
 import '../../domain/entities/player.dart';
 import '../../../contracts/providers/contract_provider.dart';
 import 'negotiation_game_dialog.dart';
 import 'player_history_tab.dart';
 
-class PlayerDetailDialog extends ConsumerWidget {
+class PlayerDetailDialog extends ConsumerStatefulWidget {
   final Player player;
 
   const PlayerDetailDialog({super.key, required this.player});
@@ -19,7 +23,20 @@ class PlayerDetailDialog extends ConsumerWidget {
   static const Color _dangerColor = Colors.redAccent;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlayerDetailDialog> createState() => _PlayerDetailDialogState();
+}
+
+class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
+  Player get player => widget.player;
+  Color get _cardBg => PlayerDetailDialog._cardBg;
+  Color get _accentColor => PlayerDetailDialog._accentColor;
+  Color get _dangerColor => PlayerDetailDialog._dangerColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final isMyPlayer = player.agentId == 1;
+    final tabCount = isMyPlayer ? 3 : 2;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(16),
@@ -41,31 +58,19 @@ class PlayerDetailDialog extends ConsumerWidget {
               ],
             ),
             child: DefaultTabController(
-              length: 2,
+              length: tabCount,
               child: Column(
                 children: [
                   // 1. Header Area
                   _buildHeader(player),
 
                   // Tab Bar
-                  const TabBar(
-                    indicatorColor: _accentColor,
-                    labelColor: Colors.white,
-                    unselectedLabelColor: Colors.white54,
-                    indicatorSize: TabBarIndicatorSize.label,
-                    tabs: [
-                      Tab(text: "Overview"),
-                      Tab(text: "History"),
-                    ],
-                  ),
+                  _buildTabBar(isMyPlayer),
 
                   // 2. Tab Content
                   Expanded(
                     child: TabBarView(
-                      children: [
-                        _buildOverviewTab(ref),
-                        PlayerHistoryTab(player: player),
-                      ],
+                      children: _buildTabViews(ref, isMyPlayer),
                     ),
                   ),
 
@@ -80,7 +85,31 @@ class PlayerDetailDialog extends ConsumerWidget {
     );
   }
 
+  PreferredSizeWidget _buildTabBar(bool isMyPlayer) {
+    return TabBar(
+      indicatorColor: _accentColor,
+      labelColor: Colors.white,
+      unselectedLabelColor: Colors.white54,
+      indicatorSize: TabBarIndicatorSize.label,
+      tabs: [
+        const Tab(text: "Overview"),
+        if (isMyPlayer) const Tab(text: "Actions"),
+        const Tab(text: "History"),
+      ],
+    );
+  }
+
+  List<Widget> _buildTabViews(WidgetRef ref, bool isMyPlayer) {
+    return [
+      _buildOverviewTab(ref),
+      if (isMyPlayer) _buildActionsTab(ref),
+      PlayerHistoryTab(player: player),
+    ];
+  }
+
   Widget _buildOverviewTab(WidgetRef ref) {
+    final currentSeason = ref.watch(gameDateProvider).season;
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.all(20),
@@ -109,6 +138,11 @@ class PlayerDetailDialog extends ConsumerWidget {
           ]),
 
           const SizedBox(height: 20),
+          _buildSectionTitle('Stats'),
+          const SizedBox(height: 10),
+          _buildSeasonStatsCard(ref, currentSeason),
+
+          const SizedBox(height: 20),
           _buildSectionTitle('Scout Report'),
           const SizedBox(height: 10),
 
@@ -131,6 +165,95 @@ class PlayerDetailDialog extends ConsumerWidget {
           _buildAgentRow(ref),
         ],
       ),
+    );
+  }
+
+  Widget _buildSeasonStatsCard(WidgetRef ref, int season) {
+    return FutureBuilder<_SeasonStats>(
+      future: _loadSeasonStats(ref, season),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Center(
+              child: CircularProgressIndicator(color: Colors.tealAccent),
+            ),
+          );
+        }
+
+        final stats = snapshot.data!;
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              Expanded(child: _buildMiniStat('Matches', '${stats.matches}')),
+              Expanded(child: _buildMiniStat('Goals', '${stats.goals}')),
+              Expanded(child: _buildMiniStat('Assists', '${stats.assists}')),
+              Expanded(
+                child: _buildMiniStat(
+                  'Rating',
+                  stats.matches == 0
+                      ? '-'
+                      : stats.averageRating.toStringAsFixed(2),
+                  valueColor: stats.averageRating >= 7.2
+                      ? Colors.greenAccent
+                      : stats.averageRating >= 6.8
+                      ? Colors.amberAccent
+                      : Colors.white,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildActionsTab(WidgetRef ref) {
+    final actionService = ref.watch(managedPlayerActionServiceProvider);
+
+    return FutureBuilder<List<ManagedPlayerActionOpportunity>>(
+      future: actionService.getOpportunities(player),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return Center(child: CircularProgressIndicator(color: _accentColor));
+        }
+
+        final actions = snapshot.data ?? const [];
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSectionTitle('Player Management'),
+              const SizedBox(height: 10),
+              Text(
+                'Oyuncunun kulüp geleceğini ve sözleşme yönünü sen şekillendirirsin. Önce zemini hazırla, sonra gelecek hafta masaya teklif gelsin.',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.65),
+                  fontSize: 13,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ...actions.map(
+                (action) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _buildManagedActionCard(context, ref, action),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -325,6 +448,26 @@ class PlayerDetailDialog extends ConsumerWidget {
     );
   }
 
+  Widget _buildMiniStat(String label, String value, {Color? valueColor}) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 11),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          value,
+          style: TextStyle(
+            color: valueColor ?? Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildSectionTitle(String title) {
     return Text(
       title.toUpperCase(),
@@ -513,6 +656,155 @@ class PlayerDetailDialog extends ConsumerWidget {
     );
   }
 
+  Widget _buildManagedActionCard(
+    BuildContext context,
+    WidgetRef ref,
+    ManagedPlayerActionOpportunity action,
+  ) {
+    final blocked = action.blockedReason != null;
+    final accent = _actionColor(action.type);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: blocked ? Colors.white10 : accent.withOpacity(0.25),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: accent.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(_actionIcon(action.type), color: accent, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      action.title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      action.subtitle,
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.62),
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _buildInclinationStat(
+                  'Oyuncu',
+                  action.playerInclination,
+                  accent,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildInclinationStat(
+                  'Kulüp',
+                  action.clubInclination,
+                  accent,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildInclinationStat(
+                  'Şans',
+                  action.successChance,
+                  accent,
+                ),
+              ),
+            ],
+          ),
+          if (blocked) ...[
+            const SizedBox(height: 12),
+            Text(
+              action.blockedReason!,
+              style: const TextStyle(color: Colors.orangeAccent, fontSize: 12),
+            ),
+          ],
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: blocked
+                  ? null
+                  : () => _handleManagedAction(context, ref, action),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: blocked ? Colors.white10 : accent,
+                foregroundColor: blocked ? Colors.white38 : Colors.black,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                blocked ? 'Şu an beklemede' : 'Zemin hazırla',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInclinationStat(String label, int value, Color accent) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.18),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.48),
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '%$value',
+            style: TextStyle(
+              color: accent,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // --- LOGIC METHODS (Code Separation) ---
 
   Future<void> _handleTerminate(BuildContext context, WidgetRef ref) async {
@@ -616,6 +908,59 @@ class PlayerDetailDialog extends ConsumerWidget {
     }
   }
 
+  Future<void> _handleManagedAction(
+    BuildContext context,
+    WidgetRef ref,
+    ManagedPlayerActionOpportunity action,
+  ) async {
+    if (!action.isAvailable) {
+      _showSnack(context, action.blockedReason!, isError: true);
+      return;
+    }
+
+    final currentGameTime = ref.read(gameDateProvider);
+    final userAgent = ref.read(userAgentProvider).value;
+    final managerRep = userAgent?.reputation ?? 50;
+    final simulatedResistance = (managerRep + (70 - action.successChance))
+        .clamp(5, 99)
+        .toInt();
+
+    final success = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => NegotiationGameDialog(
+        playerReputation: simulatedResistance,
+        managerReputation: managerRep,
+        playerName: player.name,
+      ),
+    );
+
+    if (success != true) {
+      if (context.mounted) {
+        _showSnack(context, 'Aksiyon zemini kurulamadı.', isError: true);
+      }
+      return;
+    }
+
+    await ref
+        .read(managedPlayerActionServiceProvider)
+        .schedulePendingAction(
+          playerId: player.id,
+          type: action.type,
+          currentSeason: currentGameTime.season,
+          currentWeek: currentGameTime.week,
+          baseChance: action.successChance,
+        );
+
+    if (context.mounted) {
+      setState(() {});
+      _showSnack(
+        context,
+        'Başarılı. ${_actionTypeLabel(action.type)} için teklif gelecek hafta masaya düşecek.',
+      );
+    }
+  }
+
   void _showSnack(
     BuildContext context,
     String message, {
@@ -685,6 +1030,37 @@ class PlayerDetailDialog extends ConsumerWidget {
 
   // --- FORMATTERS ---
 
+  Future<_SeasonStats> _loadSeasonStats(WidgetRef ref, int season) async {
+    final database = ref.read(appDatabaseProvider);
+    final rows =
+        await (database.select(database.performances)
+              ..where((t) => t.playerId.equals(player.id))
+              ..where((t) => t.season.equals(season)))
+            .get();
+
+    if (rows.isEmpty) {
+      return const _SeasonStats(
+        matches: 0,
+        goals: 0,
+        assists: 0,
+        averageRating: 0,
+      );
+    }
+
+    final matches = rows.length;
+    final goals = rows.fold<int>(0, (sum, row) => sum + row.goals);
+    final assists = rows.fold<int>(0, (sum, row) => sum + row.assists);
+    final averageRating =
+        rows.fold<double>(0, (sum, row) => sum + row.rating) / matches;
+
+    return _SeasonStats(
+      matches: matches,
+      goals: goals,
+      assists: assists,
+      averageRating: averageRating,
+    );
+  }
+
   String _formatCurrency(int value) {
     if (value >= 1000000) {
       double millions = value / 1000000;
@@ -696,4 +1072,51 @@ class PlayerDetailDialog extends ConsumerWidget {
   }
 
   String _formatDate(DateTime date) => "${date.day}/${date.month}/${date.year}";
+
+  Color _actionColor(ManagedPlayerActionType type) {
+    switch (type) {
+      case ManagedPlayerActionType.renewContract:
+        return Colors.tealAccent;
+      case ManagedPlayerActionType.suggestTransfer:
+        return Colors.amberAccent;
+      case ManagedPlayerActionType.suggestLoan:
+        return Colors.lightBlueAccent;
+    }
+  }
+
+  IconData _actionIcon(ManagedPlayerActionType type) {
+    switch (type) {
+      case ManagedPlayerActionType.renewContract:
+        return Icons.assignment_turned_in_rounded;
+      case ManagedPlayerActionType.suggestTransfer:
+        return Icons.swap_horiz_rounded;
+      case ManagedPlayerActionType.suggestLoan:
+        return Icons.flight_takeoff_rounded;
+    }
+  }
+
+  String _actionTypeLabel(ManagedPlayerActionType type) {
+    switch (type) {
+      case ManagedPlayerActionType.renewContract:
+        return 'sözleşme yenileme';
+      case ManagedPlayerActionType.suggestTransfer:
+        return 'transfer';
+      case ManagedPlayerActionType.suggestLoan:
+        return 'kiralık';
+    }
+  }
+}
+
+class _SeasonStats {
+  const _SeasonStats({
+    required this.matches,
+    required this.goals,
+    required this.assists,
+    required this.averageRating,
+  });
+
+  final int matches;
+  final int goals;
+  final int assists;
+  final double averageRating;
 }
