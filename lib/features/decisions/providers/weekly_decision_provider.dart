@@ -23,7 +23,7 @@ enum WeeklyDecisionCategory {
   riskManagement,
 }
 
-enum DecisionSeasonPhase { earlySeason, transferWindow, midSeason, seasonRunIn }
+enum DecisionSeasonPhase { earlySeason, midSeason, seasonRunIn }
 
 class WeeklyDecisionService {
   WeeklyDecisionService(this.database);
@@ -34,6 +34,7 @@ class WeeklyDecisionService {
   static const String _lastCategoryKey = 'weekly_decision_last_category';
 
   Future<WeeklyDecision?> maybeGenerateDecision(int season, int week) async {
+    if (TransferEngine.isTransferWindow(week)) return null;
     if (_random.nextDouble() > 0.69) return null;
 
     final userAgent = await (database.select(
@@ -164,13 +165,6 @@ class WeeklyDecisionService {
     required int week,
   }) {
     switch (phase) {
-      case DecisionSeasonPhase.transferWindow:
-        return [
-          if (player != null) _buildSponsorDecision(userAgent, player, club),
-          _buildNetworkingDecision(userAgent, club),
-          if (player != null)
-            _buildTransferLeakDecision(userAgent, player, club),
-        ];
       case DecisionSeasonPhase.earlySeason:
         return [
           _buildAgencyEducationDecision(userAgent),
@@ -181,6 +175,7 @@ class WeeklyDecisionService {
         return [
           if (player != null)
             _buildPerformanceBonusDecision(userAgent, player, club),
+          _buildNetworkingDecision(userAgent, club),
           if (player != null)
             _buildRestVsExposureDecision(userAgent, player, club),
           if (player != null) _buildRecoveryDecision(userAgent, player, club),
@@ -196,9 +191,6 @@ class WeeklyDecisionService {
   }
 
   DecisionSeasonPhase _resolvePhase(int week) {
-    if (TransferEngine.isTransferWindow(week)) {
-      return DecisionSeasonPhase.transferWindow;
-    }
     if (week <= 12) {
       return DecisionSeasonPhase.earlySeason;
     }
@@ -209,36 +201,25 @@ class WeeklyDecisionService {
   }
 
   WeeklyDecision _buildSponsorDecision(Agent agent, Player player, Club? club) {
-    final sponsorMoney = 220000 + (agent.reputation * 2200);
+    final sponsorMoney = 180000 + (agent.reputation * 1800);
     return WeeklyDecision(
       category: WeeklyDecisionCategory.finance,
-      phase: DecisionSeasonPhase.transferWindow,
-      title: 'Sponsor Shoot',
+      phase: DecisionSeasonPhase.earlySeason,
+      title: 'Sponsor Çekimi',
       description:
-          '${player.name} icin ticari cekim teklifi geldi. Nakit akisi iyi olabilir ama oyuncunun haftalik odagi bozulabilir.',
+          '${player.name} için ticari çekim teklifi geldi. Nakit akışı iyi olabilir ama oyuncunun haftalık odağı bozulabilir.',
       options: [
         WeeklyDecisionOption(
-          label: 'Anlasmayi kabul et',
-          summary: '+Para, +Rep, +XP, -Oyuncu iliskisi, -Gelisim',
+          label: 'Anlaşmayı kabul et',
           balanceDelta: sponsorMoney,
-          reputationDelta: 2,
-          xpDelta: 10,
           playerId: player.id,
-          playerCaDelta: -0.05,
           playerRelationshipDelta: -4,
-          clubRelationshipDelta: club == null ? 0 : -1,
-          clubId: club?.id,
         ),
         WeeklyDecisionOption(
           label: 'Oyuncuyu koru',
-          summary: '-Para, +Oyuncu iliskisi, +Gelisim, +Rep',
           balanceDelta: -50000,
-          reputationDelta: 1,
-          xpDelta: 6,
           playerId: player.id,
           playerCaDelta: 0.06,
-          playerRelationshipDelta: 5,
-          clubId: club?.id,
         ),
       ],
     );
@@ -253,26 +234,18 @@ class WeeklyDecisionService {
     return WeeklyDecision(
       category: WeeklyDecisionCategory.playerRelationship,
       phase: DecisionSeasonPhase.midSeason,
-      title: 'Performance Bonus Promise',
+      title: 'Performans Bonusu',
       description:
-          '${player.name} daha agresif bir bonus paketi istiyor. Kabul edersen baglilik artabilir ama kasa etkilenir.',
+          '${player.name} daha agresif bir bonus paketi istiyor. Kabul edersen bağlılık artabilir ama kasa etkilenir.',
       options: [
         WeeklyDecisionOption(
           label: 'Bonusu ver',
-          summary: '-Para, +Oyuncu iliskisi, +Gelisim, +XP',
           balanceDelta: -bonusCost,
-          xpDelta: 8,
           playerId: player.id,
-          playerCaDelta: 0.08,
           playerRelationshipDelta: 7,
-          clubId: club?.id,
-          clubRelationshipDelta: 1,
         ),
         WeeklyDecisionOption(
-          label: 'Sert pazarlik yap',
-          summary: '+Rep, -Oyuncu iliskisi, +Kulup iliskisi',
-          reputationDelta: 1,
-          xpDelta: 3,
+          label: 'Sert pazarlık yap',
           playerId: player.id,
           playerRelationshipDelta: -6,
           clubId: club?.id,
@@ -286,26 +259,20 @@ class WeeklyDecisionService {
     final eventCost = 160000 + (agent.reputation * 1500);
     return WeeklyDecision(
       category: WeeklyDecisionCategory.clubRelationship,
-      phase: DecisionSeasonPhase.transferWindow,
-      title: 'Executive Networking',
+      phase: DecisionSeasonPhase.midSeason,
+      title: 'Yönetici Ağı',
       description:
-          'Ligde etkili isimlerle pahali bir networking firsati dogdu. Kisa vadede masrafli ama agency prestijini ve kulup iliskilerini etkileyebilir.',
+          'Ligde etkili isimlerle pahalı bir networking fırsatı doğdu. Kısa vadede masraflı ama kulüp ilişkilerini güçlendirebilir.',
       options: [
         WeeklyDecisionOption(
-          label: 'Katil',
-          summary: '-Para, +Rep, +XP, +Kulup iliskisi',
+          label: 'Katıl',
           balanceDelta: -eventCost,
-          reputationDelta: 3,
-          xpDelta: 14,
           clubId: club?.id,
           clubRelationshipDelta: 5,
         ),
         WeeklyDecisionOption(
-          label: 'Pas gec',
-          summary: '+Para koru, -Rep, -Kulup iliskisi',
-          balanceDelta: 0,
-          reputationDelta: -1,
-          xpDelta: 1,
+          label: 'Pas geç',
+          balanceDelta: 90000 + (agent.level * 3500),
           clubId: club?.id,
           clubRelationshipDelta: -2,
         ),
@@ -322,30 +289,21 @@ class WeeklyDecisionService {
     return WeeklyDecision(
       category: WeeklyDecisionCategory.playerDevelopment,
       phase: DecisionSeasonPhase.midSeason,
-      title: 'Public Appearance Request',
+      title: 'Basın Günü',
       description:
-          '${player.name} icin yogun ilgi var. Oyuncuyu one cikarmak deger yaratabilir ama fiziksel ve zihinsel yuku artar.',
+          '${player.name} için yoğun ilgi var. Oyuncuyu öne çıkarmak değer yaratabilir ama fiziksel ve zihinsel yükü artar.',
       options: [
         WeeklyDecisionOption(
-          label: 'Gorunurlugu artir',
-          summary: '+Para, +Rep, -Gelisim, -Oyuncu iliskisi',
+          label: 'Görünürlüğü artır',
           balanceDelta: appearanceMoney,
-          reputationDelta: 2,
-          xpDelta: 7,
           playerId: player.id,
           playerCaDelta: -0.04,
-          playerRelationshipDelta: -3,
-          clubId: club?.id,
         ),
         WeeklyDecisionOption(
-          label: 'Dinlenmesini sagla',
-          summary: '-Rep, +Gelisim, +Oyuncu iliskisi',
+          label: 'Dinlenmesini sağla',
           reputationDelta: -1,
-          xpDelta: 5,
           playerId: player.id,
           playerCaDelta: 0.05,
-          playerRelationshipDelta: 4,
-          clubId: club?.id,
         ),
       ],
     );
@@ -356,60 +314,19 @@ class WeeklyDecisionService {
     return WeeklyDecision(
       category: WeeklyDecisionCategory.reputation,
       phase: DecisionSeasonPhase.earlySeason,
-      title: 'Agency Workshop',
+      title: 'Ajans Atölyesi',
       description:
-          'Kendi ekibin icin egitim kampi duzenleyebilirsin. Hemen para yakar ama uzun vadede profilini yukseltebilir.',
+          'Kendi ekibin için eğitim kampı düzenleyebilirsin. Hemen para yakar ama uzun vadede profilini yükseltebilir.',
       options: [
         WeeklyDecisionOption(
-          label: 'Egitime yatirim yap',
-          summary: '-Para, +XP, +Rep',
+          label: 'Eğitime yatırım yap',
           balanceDelta: -workshopCost,
           xpDelta: 18,
-          reputationDelta: 2,
         ),
         WeeklyDecisionOption(
-          label: 'Nakit koru',
-          summary: '+Para koru, -Rep, dusuk XP',
-          balanceDelta: 0,
-          xpDelta: 2,
+          label: 'Bütçeyi koru',
+          balanceDelta: 70000 + (agent.level * 2000),
           reputationDelta: -1,
-        ),
-      ],
-    );
-  }
-
-  WeeklyDecision _buildTransferLeakDecision(
-    Agent agent,
-    Player player,
-    Club? club,
-  ) {
-    final leakMoney = 130000 + max(0, (agent.reputation - 40)) * 1800;
-    return WeeklyDecision(
-      category: WeeklyDecisionCategory.riskManagement,
-      phase: DecisionSeasonPhase.transferWindow,
-      title: 'Transfer Leak',
-      description:
-          '${player.name} hakkinda sizintili bir haber cikarma sansin var. Kisa vadede talebi kizistirabilir ama kulup tarafini da gerer.',
-      options: [
-        WeeklyDecisionOption(
-          label: 'Haberi sizdir',
-          summary: '+Para, +Rep, -Kulup iliskisi, -Oyuncu iliskisi',
-          balanceDelta: leakMoney,
-          reputationDelta: 1,
-          xpDelta: 9,
-          playerId: player.id,
-          playerRelationshipDelta: -3,
-          clubId: club?.id,
-          clubRelationshipDelta: -5,
-        ),
-        WeeklyDecisionOption(
-          label: 'Sessiz kal',
-          summary: '+Kulup iliskisi, +Oyuncu iliskisi, az XP',
-          xpDelta: 4,
-          playerId: player.id,
-          playerRelationshipDelta: 2,
-          clubId: club?.id,
-          clubRelationshipDelta: 3,
         ),
       ],
     );
@@ -420,33 +337,25 @@ class WeeklyDecisionService {
     Player player,
     Club? club,
   ) {
+    final showcaseMoney = 140000 + (agent.reputation * 1200);
     return WeeklyDecision(
       category: WeeklyDecisionCategory.playerDevelopment,
       phase: DecisionSeasonPhase.earlySeason,
-      title: 'Season Development Plan',
+      title: 'Sezon Planı',
       description:
-          '${player.name} icin sezon basi planini secmen gerekiyor. Daha parlak vitrin mi, daha sakin gelisim yolu mu?',
+          '${player.name} için sezon başı planını seçmen gerekiyor. Daha parlak vitrin mi, daha sakin gelişim yolu mu?',
       options: [
         WeeklyDecisionOption(
-          label: 'Gelisim odakli plan',
-          summary: '-Kisa para, +Gelisim, +Oyuncu iliskisi, +XP',
+          label: 'Gelişim odaklı plan',
           balanceDelta: -70000,
-          xpDelta: 9,
           playerId: player.id,
           playerCaDelta: 0.07,
-          playerRelationshipDelta: 4,
-          clubId: club?.id,
         ),
         WeeklyDecisionOption(
-          label: 'Vitrin odakli plan',
-          summary: '+Para, +Rep, -Gelisim',
-          balanceDelta: 170000,
-          reputationDelta: 2,
-          xpDelta: 6,
+          label: 'Vitrin odaklı plan',
+          balanceDelta: showcaseMoney,
           playerId: player.id,
           playerCaDelta: -0.03,
-          playerRelationshipDelta: -2,
-          clubId: club?.id,
         ),
       ],
     );
@@ -457,59 +366,49 @@ class WeeklyDecisionService {
     Player player,
     Club? club,
   ) {
+    final pushMoney = 120000 + (agent.reputation * 1000);
     return WeeklyDecision(
       category: WeeklyDecisionCategory.riskManagement,
       phase: DecisionSeasonPhase.midSeason,
-      title: 'Recovery Week',
+      title: 'Toparlanma Haftası',
       description:
-          '${player.name} arka arkaya yogun sureler aldi. Bu noktada yuklenmeye devam etmek mi, kontrollu toparlanma mi daha dogru?',
+          '${player.name} arka arkaya yoğun süreler aldı. Bu noktada yüklenmeye devam etmek mi, kontrollü toparlanma mı daha doğru?',
       options: [
         WeeklyDecisionOption(
-          label: 'Toparlanma penceresi ac',
-          summary: '-Rep, +Gelisim, +Oyuncu iliskisi',
+          label: 'Toparlanma penceresi aç',
           reputationDelta: -1,
-          xpDelta: 5,
           playerId: player.id,
           playerCaDelta: 0.05,
-          playerRelationshipDelta: 4,
-          clubId: club?.id,
         ),
         WeeklyDecisionOption(
           label: 'Takvimi zorla',
-          summary: '+Para, +Rep, -Gelisim, -Oyuncu iliskisi',
-          balanceDelta: 140000,
-          reputationDelta: 1,
-          xpDelta: 4,
+          balanceDelta: pushMoney,
           playerId: player.id,
-          playerCaDelta: -0.05,
           playerRelationshipDelta: -5,
-          clubId: club?.id,
         ),
       ],
     );
   }
 
   WeeklyDecision _buildAwardCircuitDecision(Agent agent, int season, int week) {
-    final prestigePayout = 250000 + (agent.reputation * 2600);
+    final circuitCost = 160000 + (agent.reputation * 1500);
+    final safeMoney = 110000 + (agent.level * 2200);
     return WeeklyDecision(
       category: WeeklyDecisionCategory.reputation,
       phase: DecisionSeasonPhase.seasonRunIn,
-      title: 'Award Circuit',
+      title: 'Ödül Turu',
       description:
-          'Sezon sonu yaklasirken agency vitrinini buyutecek odul ve medya programlari acildi. Yatirim yaparsan profile etkisi buyuk olabilir.',
+          'Sezon sonu yaklaşırken ajans vitrinini büyütecek ödül ve medya programları açıldı. Yatırım yaparsan profile etkisi büyük olabilir.',
       options: [
         WeeklyDecisionOption(
-          label: 'Buyuk sahneye cik',
-          summary: '+Para, +Rep, +XP',
-          balanceDelta: prestigePayout,
+          label: 'Büyük sahneye çık',
+          balanceDelta: -circuitCost,
           reputationDelta: 3,
-          xpDelta: 16,
         ),
         WeeklyDecisionOption(
           label: 'Temkinli kal',
-          summary: '+Rep koru, dusuk XP',
-          reputationDelta: 1,
-          xpDelta: 4,
+          balanceDelta: safeMoney,
+          reputationDelta: -1,
         ),
       ],
     );
@@ -522,32 +421,25 @@ class WeeklyDecisionService {
   ) {
     final loyaltyCost =
         140000 + ((player.pa - player.ca).round().clamp(0, 20) * 9000);
+    final holdMoney = 90000 + (agent.reputation * 900);
     return WeeklyDecision(
       category: WeeklyDecisionCategory.playerRelationship,
       phase: DecisionSeasonPhase.seasonRunIn,
-      title: 'Loyalty Bonus',
+      title: 'Sadakat Bonusu',
       description:
-          '${player.name} sezon sonuna girerken senden net bir baglilik mesaji bekliyor. Bu, iliskiyi guclendirebilir ama kasayi zorlar.',
+          '${player.name} sezon sonuna girerken senden net bir bağlılık mesajı bekliyor. Bu, ilişkiyi güçlendirebilir ama kasayı zorlar.',
       options: [
         WeeklyDecisionOption(
           label: 'Bonusu onayla',
-          summary: '-Para, +Oyuncu iliskisi, +Gelisim, +XP',
           balanceDelta: -loyaltyCost,
-          xpDelta: 10,
           playerId: player.id,
-          playerCaDelta: 0.05,
           playerRelationshipDelta: 8,
-          clubId: club?.id,
-          clubRelationshipDelta: 1,
         ),
         WeeklyDecisionOption(
           label: 'Beklemeye al',
-          summary: '+Para koru, -Oyuncu iliskisi, -Rep',
-          reputationDelta: -1,
-          xpDelta: 2,
+          balanceDelta: holdMoney,
           playerId: player.id,
           playerRelationshipDelta: -5,
-          clubId: club?.id,
         ),
       ],
     );
@@ -613,25 +505,24 @@ class WeeklyDecision {
   String get categoryLabel {
     switch (category) {
       case WeeklyDecisionCategory.finance:
-        return 'FINANCE';
+        return 'FİNANS';
       case WeeklyDecisionCategory.playerDevelopment:
-        return 'PLAYER DEVELOPMENT';
+        return 'OYUNCU GELİŞİMİ';
       case WeeklyDecisionCategory.playerRelationship:
-        return 'PLAYER RELATIONSHIP';
+        return 'OYUNCU İLİŞKİSİ';
       case WeeklyDecisionCategory.clubRelationship:
-        return 'CLUB RELATIONSHIP';
+        return 'KULÜP İLİŞKİSİ';
       case WeeklyDecisionCategory.reputation:
-        return 'REPUTATION';
+        return 'İTİBAR';
       case WeeklyDecisionCategory.riskManagement:
-        return 'RISK MANAGEMENT';
+        return 'RİSK YÖNETİMİ';
     }
   }
 }
 
 class WeeklyDecisionOption {
-  const WeeklyDecisionOption({
+  WeeklyDecisionOption({
     required this.label,
-    required this.summary,
     this.balanceDelta = 0,
     this.xpDelta = 0,
     this.reputationDelta = 0,
@@ -643,7 +534,6 @@ class WeeklyDecisionOption {
   });
 
   final String label;
-  final String summary;
   final int balanceDelta;
   final int xpDelta;
   final int reputationDelta;
@@ -652,4 +542,48 @@ class WeeklyDecisionOption {
   final int playerRelationshipDelta;
   final int? clubId;
   final int clubRelationshipDelta;
+
+  String get summary {
+    final parts = <String>[];
+
+    if (balanceDelta != 0) {
+      parts.add('${_signedMoney(balanceDelta)} Para');
+    }
+    if (xpDelta != 0) {
+      parts.add('${_signedInt(xpDelta)} XP');
+    }
+    if (reputationDelta != 0) {
+      parts.add('${_signedInt(reputationDelta)} İtibar');
+    }
+    if (playerCaDelta != 0) {
+      parts.add('${_signedDouble(playerCaDelta)} Gelişim');
+    }
+    if (playerRelationshipDelta != 0) {
+      parts.add('${_signedInt(playerRelationshipDelta)} Oyuncu İlişkisi');
+    }
+    if (clubRelationshipDelta != 0) {
+      parts.add('${_signedInt(clubRelationshipDelta)} Kulüp İlişkisi');
+    }
+
+    return parts.join(' • ');
+  }
+
+  String _signedInt(int value) => value > 0 ? '+$value' : '$value';
+
+  String _signedDouble(double value) {
+    final fixed = value.abs().toStringAsFixed(2);
+    return value > 0 ? '+$fixed' : '-$fixed';
+  }
+
+  String _signedMoney(int value) {
+    final sign = value > 0 ? '+' : '-';
+    final absValue = value.abs();
+    if (absValue >= 1000000) {
+      return '$sign€${(absValue / 1000000).toStringAsFixed(2)}M';
+    }
+    if (absValue >= 1000) {
+      return '$sign€${(absValue / 1000).toStringAsFixed(0)}K';
+    }
+    return '$sign€$absValue';
+  }
 }

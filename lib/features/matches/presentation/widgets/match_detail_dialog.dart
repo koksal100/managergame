@@ -233,10 +233,8 @@ class MatchDetailDialog extends ConsumerWidget {
   ) {
     // Filter stats for this club
     final clubStats = stats.where((s) => s.clubId == clubId).toList();
-
-    // Expand Goals
-    List<String> scorers = [];
-    for (var s in clubStats) {
+    final scorers = <String>[];
+    for (final s in clubStats) {
       for (int i = 0; i < s.goals; i++) {
         scorers.add(s.playerName);
       }
@@ -261,19 +259,16 @@ class MatchDetailDialog extends ConsumerWidget {
     for (var scorer in scorers) {
       String? assister;
       if (assisters.isNotEmpty) {
-        // Try to find an assister who is NOT the scorer
         try {
           assister = assisters.firstWhere((a) => a != scorer);
-          assisters.remove(assister); // Remove specific instance
+          assisters.remove(assister);
         } catch (e) {
-          // If only self remains (rare but possible in loose reconstruction), just take it or none?
-          // Simulation prevents generation, but reconstruction might corner itself.
-          // Just take first if forced, or leave null.
           if (assisters.isNotEmpty) {
             assister = assisters.removeAt(0);
           }
         }
       }
+
       events.add(_MatchEvent(scorer, assister));
     }
 
