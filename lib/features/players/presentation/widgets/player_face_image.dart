@@ -9,6 +9,7 @@ import '../../../../core/providers/repository_providers.dart';
 import '../../domain/entities/player.dart';
 import '../../domain/entities/player_face.dart';
 import '../../domain/face/face_renderer.dart';
+import '../theme/player_card_theme.dart';
 
 /// Oyuncunun yüz özelliklerini veritabanından okur.
 ///
@@ -145,14 +146,29 @@ class PlayerFaceThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Arka plan oyuncunun mevkisine, kenarlık ve dış ışık overall'ına göre
+    // renklenir. Gölge Container'ın dekorasyonunda çizildiği için
+    // Clip.antiAlias tarafından kırpılmaz.
+    final overallTheme = PlayerCardTheme.forOverall(player.ca.round());
+
     return Container(
       width: size,
       height: size,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: Colors.white24),
-        color: Colors.grey.shade800,
+        color: PlayerCardTheme.positionTint(player.position),
+        border: Border.all(
+          color: overallTheme.accent.withValues(alpha: 0.65),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: overallTheme.accent.withValues(alpha: 0.35),
+            blurRadius: 7,
+            spreadRadius: 0.5,
+          ),
+        ],
       ),
       child: PlayerFaceAvatar(player: player, size: size),
     );

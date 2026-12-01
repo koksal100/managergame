@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:managergame/features/players/presentation/theme/player_card_theme.dart';
 
@@ -52,22 +51,9 @@ void main() {
     expect(PlayerCardTheme.positionColor('ST').red, greaterThan(200));
   });
 
-  test('Satır dekorasyonu mevki arka planı ve overall kenarlığı kullanır', () {
-    final lowOverall = PlayerCardTheme.rowDecoration(
-      position: 'DC',
-      overall: 60,
-    );
-    final highOverall = PlayerCardTheme.rowDecoration(
-      position: 'DC',
-      overall: 90,
-    );
-
-    final lowBorder = (lowOverall.border! as Border).top.color;
-    final highBorder = (highOverall.border! as Border).top.color;
-    expect(lowBorder, isNot(highBorder));
-    expect(lowOverall.boxShadow, isNotEmpty);
-    expect(highOverall.boxShadow, isNotEmpty);
-    // Arka plan mevkiye, kenarlık/gölge overall'a bağlıdır.
-    expect(lowOverall.color, highOverall.color);
+  test('Mevki rengi hafif saydam olarak döner', () {
+    final tint = PlayerCardTheme.positionTint('DC');
+    expect(tint.a, closeTo(0.30, 0.01));
+    expect(tint.green, PlayerCardTheme.positionColor('DC').green);
   });
 }

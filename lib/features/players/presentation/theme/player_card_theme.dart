@@ -137,41 +137,9 @@ class PlayerCardTheme {
     }
   }
 
-  /// Liste satırlarında kullanılan hafif saydam mevki rengi.
-  static Color positionTint(String position, {double alpha = 0.14}) {
+  /// Portre dikdörtgeninin hafif saydam mevki rengi.
+  static Color positionTint(String position, {double alpha = 0.30}) {
     return positionColor(position).withValues(alpha: alpha);
-  }
-
-  /// Overall'a göre hafif gölgeli kenarlık ve mevki renkli arka plan.
-  ///
-  /// [base] satırın mevcut arka plan rengidir; mevki rengi bunun üzerine
-  /// hafifçe karıştırılır. Kenarlık ve dış gölge overall temasının vurgu
-  /// rengini kullanır.
-  static BoxDecoration rowDecoration({
-    required String position,
-    required int overall,
-    double borderRadius = 12,
-    Color base = const Color(0x14FFFFFF),
-    double borderAlpha = 0.40,
-    double glowAlpha = 0.18,
-    double glowBlur = 10,
-  }) {
-    final theme = forOverall(overall);
-    return BoxDecoration(
-      color: Color.alphaBlend(positionTint(position), base),
-      borderRadius: BorderRadius.circular(borderRadius),
-      border: Border.all(
-        color: theme.accent.withValues(alpha: borderAlpha),
-        width: 1,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: theme.accent.withValues(alpha: glowAlpha),
-          blurRadius: glowBlur,
-          spreadRadius: 0.5,
-        ),
-      ],
-    );
   }
 }
 

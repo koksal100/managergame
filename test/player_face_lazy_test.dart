@@ -9,6 +9,7 @@ import 'package:managergame/features/players/domain/entities/player_face.dart';
 import 'package:managergame/features/players/domain/entities/player_filter.dart';
 import 'package:managergame/features/players/domain/entities/player_history.dart';
 import 'package:managergame/features/players/domain/repositories/player_repository.dart';
+import 'package:managergame/features/players/presentation/theme/player_card_theme.dart';
 import 'package:managergame/features/players/presentation/widgets/player_face_image.dart';
 
 void main() {
@@ -64,6 +65,73 @@ void main() {
     // Kaydırınca yeni satırlar için yüz isteği eklenir.
     expect(repository.faceCalls, greaterThan(callsBeforeScroll));
     expect(repository.faceCalls, lessThan(80));
+  });
+
+  testWidgets('Portre dikdörtgeni mevki rengiyle boyanır ve overall ışığı '
+      'alır', (tester) async {
+    Future<BoxDecoration> decorationFor(Player player) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            playerRepositoryProvider.overrideWithValue(
+              _CountingPlayerRepository(),
+            ),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: Center(child: PlayerFaceThumb(player: player, size: 40)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final container = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(PlayerFaceThumb),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return container.decoration! as BoxDecoration;
+    }
+
+    final defender = Player(
+      id: 1,
+      name: 'Defender',
+      age: 24,
+      position: 'DC',
+      ca: 70,
+      pa: 80,
+      reputation: 0,
+      marketValue: 1000000,
+    );
+    final forward = Player(
+      id: 2,
+      name: 'Forward',
+      age: 22,
+      position: 'ST',
+      ca: 85,
+      pa: 90,
+      reputation: 0,
+      marketValue: 1000000,
+    );
+
+    final defenderCard = await decorationFor(defender);
+    expect(defenderCard.color, PlayerCardTheme.positionTint('DC'));
+    expect(
+      (defenderCard.border! as Border).top.color,
+      PlayerCardTheme.yellow.accent.withValues(alpha: 0.65),
+    );
+    expect(defenderCard.boxShadow, isNotEmpty);
+
+    final forwardCard = await decorationFor(forward);
+    expect(forwardCard.color, PlayerCardTheme.positionTint('ST'));
+    expect(
+      (forwardCard.border! as Border).top.color,
+      PlayerCardTheme.black.accent.withValues(alpha: 0.65),
+    );
   });
 }
 
