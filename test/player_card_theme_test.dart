@@ -45,7 +45,7 @@ void main() {
     expect(PlayerCardTheme.positionGroup('ST'), PlayerPositionGroup.forward);
     expect(PlayerCardTheme.positionGroup(''), PlayerPositionGroup.unknown);
 
-    // Defans yeşil, orta saha sarı-turuncu, forvet kırmızı olmalı.
+    // Defans yeşil, orta saha koyu sarı, hücum kırmızı olmalı.
     expect(PlayerCardTheme.positionColor('DC').green, greaterThan(200));
     expect(PlayerCardTheme.positionColor('MC').red, greaterThan(200));
     expect(PlayerCardTheme.positionColor('ST').red, greaterThan(200));
@@ -53,7 +53,7 @@ void main() {
 
   test('Mevki rengi hafif saydam olarak döner', () {
     final tint = PlayerCardTheme.positionTint('DC');
-    expect(tint.a, closeTo(0.30, 0.01));
+    expect(tint.a, closeTo(0.35, 0.01));
     expect(tint.green, PlayerCardTheme.positionColor('DC').green);
   });
 }

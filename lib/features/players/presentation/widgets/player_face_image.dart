@@ -146,11 +146,7 @@ class PlayerFaceThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Arka plan oyuncunun mevkisine, kenarlık ve dış ışık overall'ına göre
-    // renklenir. Gölge Container'ın dekorasyonunda çizildiği için
-    // Clip.antiAlias tarafından kırpılmaz.
-    final overallTheme = PlayerCardTheme.forOverall(player.ca.round());
-
+    // Yalnızca fotoğrafın arka planı mevkiye göre renklenir; kenarlık yok.
     return Container(
       width: size,
       height: size,
@@ -158,17 +154,6 @@ class PlayerFaceThumb extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
         color: PlayerCardTheme.positionTint(player.position),
-        border: Border.all(
-          color: overallTheme.accent.withValues(alpha: 0.65),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: overallTheme.accent.withValues(alpha: 0.35),
-            blurRadius: 7,
-            spreadRadius: 0.5,
-          ),
-        ],
       ),
       child: PlayerFaceAvatar(player: player, size: size),
     );

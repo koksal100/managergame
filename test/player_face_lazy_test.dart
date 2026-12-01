@@ -67,8 +67,8 @@ void main() {
     expect(repository.faceCalls, lessThan(80));
   });
 
-  testWidgets('Portre dikdörtgeni mevki rengiyle boyanır ve overall ışığı '
-      'alır', (tester) async {
+  testWidgets('Portre fotoğrafının arka planı mevki rengiyle boyanır ve '
+      'kenarlık çizilmez', (tester) async {
     Future<BoxDecoration> decorationFor(Player player) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -120,18 +120,14 @@ void main() {
 
     final defenderCard = await decorationFor(defender);
     expect(defenderCard.color, PlayerCardTheme.positionTint('DC'));
-    expect(
-      (defenderCard.border! as Border).top.color,
-      PlayerCardTheme.yellow.accent.withValues(alpha: 0.65),
-    );
-    expect(defenderCard.boxShadow, isNotEmpty);
+    // Fotoğrafın kenarlığı ve dış ışığı yok.
+    expect(defenderCard.border, isNull);
+    expect(defenderCard.boxShadow, isNull);
 
     final forwardCard = await decorationFor(forward);
     expect(forwardCard.color, PlayerCardTheme.positionTint('ST'));
-    expect(
-      (forwardCard.border! as Border).top.color,
-      PlayerCardTheme.black.accent.withValues(alpha: 0.65),
-    );
+    expect(forwardCard.border, isNull);
+    expect(forwardCard.boxShadow, isNull);
   });
 }
 

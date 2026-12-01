@@ -307,27 +307,13 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: _accentColor, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _accentColor.withOpacity(0.3),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: CircleAvatar(
-                  radius: 35,
-                  // Portrenin arkası oyuncunun mevkisine göre hafifçe renklenir.
-                  backgroundColor: PlayerCardTheme.positionTint(
-                    player.position,
-                    alpha: 0.35,
-                  ),
-                  child: ClipOval(
-                    child: PlayerFaceAvatar(player: player, size: 70),
-                  ),
+              CircleAvatar(
+                radius: 35,
+                // Portrenin arkası oyuncunun mevkisine göre renklenir;
+                // fotoğrafın çevresinde kenarlık/ışık yok.
+                backgroundColor: PlayerCardTheme.positionTint(player.position),
+                child: ClipOval(
+                  child: PlayerFaceAvatar(player: player, size: 70),
                 ),
               ),
               const SizedBox(width: 16),

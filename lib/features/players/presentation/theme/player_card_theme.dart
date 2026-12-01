@@ -119,8 +119,8 @@ class PlayerCardTheme {
   /// Mevki grubunun temel rengi.
   ///
   /// * Defans → yeşil
-  /// * Orta saha → sarı-turuncu
-  /// * Forvet → kırmızı
+  /// * Orta saha → koyu sarı
+  /// * Hücum → kırmızı
   /// * Kaleci → açık mavi (ayırt edilebilmesi için)
   static Color positionColor(String position) {
     switch (positionGroup(position)) {
@@ -129,16 +129,16 @@ class PlayerCardTheme {
       case PlayerPositionGroup.defender:
         return const Color(0xFF4ADE80);
       case PlayerPositionGroup.midfielder:
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFC9A227);
       case PlayerPositionGroup.forward:
-        return const Color(0xFFF87171);
+        return const Color(0xFFEF5350);
       case PlayerPositionGroup.unknown:
         return const Color(0xFFB0BEC5);
     }
   }
 
-  /// Portre dikdörtgeninin hafif saydam mevki rengi.
-  static Color positionTint(String position, {double alpha = 0.30}) {
+  /// Portre fotoğrafının arkasında kullanılan hafif saydam mevki rengi.
+  static Color positionTint(String position, {double alpha = 0.35}) {
     return positionColor(position).withValues(alpha: alpha);
   }
 }
