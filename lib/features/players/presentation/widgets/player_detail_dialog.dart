@@ -9,6 +9,7 @@ import '../providers/managed_player_action_provider.dart';
 import '../../domain/services/managed_player_action_service.dart';
 import '../../domain/entities/player.dart';
 import '../../../contracts/providers/contract_provider.dart';
+import '../theme/player_card_theme.dart';
 import 'negotiation_game_dialog.dart';
 import 'player_face_image.dart';
 import 'player_history_tab.dart';
@@ -18,9 +19,6 @@ class PlayerDetailDialog extends ConsumerStatefulWidget {
 
   const PlayerDetailDialog({super.key, required this.player});
 
-  // Renk Paleti
-  static final Color _cardBg = const Color(0xFF1E1E1E).withOpacity(0.90);
-  static const Color _accentColor = Colors.tealAccent;
   static const Color _dangerColor = Colors.redAccent;
 
   @override
@@ -29,9 +27,12 @@ class PlayerDetailDialog extends ConsumerStatefulWidget {
 
 class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
   Player get player => widget.player;
-  Color get _cardBg => PlayerDetailDialog._cardBg;
-  Color get _accentColor => PlayerDetailDialog._accentColor;
   Color get _dangerColor => PlayerDetailDialog._dangerColor;
+
+  /// Overall aralığına göre dialog teması (gri/sarı/kırmızı/mor/siyah).
+  PlayerCardTheme get _theme => PlayerCardTheme.forOverall(player.ca.round());
+  Color get _cardBg => _theme.background;
+  Color get _accentColor => _theme.accent;
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +50,10 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
             constraints: const BoxConstraints(maxWidth: 400, maxHeight: 650),
             decoration: BoxDecoration(
               color: _cardBg,
-              border: Border.all(color: Colors.white.withOpacity(0.1)),
+              border: Border.all(color: _accentColor.withOpacity(0.35)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
+                  color: _accentColor.withOpacity(0.18),
                   blurRadius: 30,
                   spreadRadius: 5,
                 ),
@@ -200,8 +201,8 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
               color: Colors.white.withOpacity(0.05),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Center(
-              child: CircularProgressIndicator(color: Colors.tealAccent),
+            child: Center(
+              child: CircularProgressIndicator(color: _accentColor),
             ),
           );
         }
@@ -287,7 +288,7 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
           height: 120,
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.blueGrey.shade900, Colors.black],
+              colors: [_theme.headerStart, _theme.headerEnd],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -299,7 +300,7 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
           child: Icon(
             Icons.shield,
             size: 150,
-            color: Colors.white.withOpacity(0.05),
+            color: _accentColor.withOpacity(0.08),
           ),
         ),
         Padding(
@@ -348,14 +349,18 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
+                        color: _accentColor.withOpacity(0.14),
                         borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color: _accentColor.withOpacity(0.35),
+                        ),
                       ),
                       child: Text(
-                        'Professional Footballer',
+                        '${player.ca.round()} OVR  •  ${_theme.label}',
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.8),
+                          color: _accentColor,
                           fontSize: 10,
+                          fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -424,11 +429,7 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
     bool isPotential = false,
   }) {
     final double percentage = (value / 100).clamp(0.0, 1.0);
-    final Color barColor = isPotential
-        ? Colors.amber
-        : (value > 80
-              ? Colors.greenAccent
-              : (value > 50 ? Colors.blueAccent : Colors.orangeAccent));
+    final Color barColor = isPotential ? Colors.amber : _accentColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,8 +665,8 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
-        border: Border(top: BorderSide(color: Colors.white.withOpacity(0.1))),
+        color: _cardBg,
+        border: Border(top: BorderSide(color: _accentColor.withOpacity(0.25))),
       ),
       child: Row(
         children: [
@@ -1039,7 +1040,7 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
   ) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1051,13 +1052,13 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: _accentColor,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const Divider(color: Colors.white24, height: 30),
+            Divider(color: _accentColor.withOpacity(0.25), height: 30),
             ...details.map(
               (e) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
