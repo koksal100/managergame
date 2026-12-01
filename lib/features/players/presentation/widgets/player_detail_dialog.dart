@@ -320,7 +320,11 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
                 ),
                 child: CircleAvatar(
                   radius: 35,
-                  backgroundColor: Colors.grey.shade800,
+                  // Portrenin arkası oyuncunun mevkisine göre hafifçe renklenir.
+                  backgroundColor: PlayerCardTheme.positionTint(
+                    player.position,
+                    alpha: 0.35,
+                  ),
                   child: ClipOval(
                     child: PlayerFaceAvatar(player: player, size: 70),
                   ),
