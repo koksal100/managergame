@@ -1,6 +1,10 @@
 import 'dart:math';
 
 class PlayerValueCalculator {
+  /// Tüm piyasa değerlerini (ve değere bağlı maaşları) ölçekler.
+  /// 6 → değerler ve maaşlar altı katına çıkar.
+  static const int marketMultiplier = 6;
+
   static int calculateMarketValue(
     double ca,
     int age,
@@ -61,7 +65,11 @@ class PlayerValueCalculator {
     }
 
     final finalValue =
-        baseValue * ageMultiplier * potentialMultiplier * posMultiplier;
+        baseValue *
+        ageMultiplier *
+        potentialMultiplier *
+        posMultiplier *
+        marketMultiplier;
 
     if (finalValue < 1000000) {
       return (finalValue / 1000).round() * 1000;

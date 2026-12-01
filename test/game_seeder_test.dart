@@ -52,6 +52,14 @@ void main() {
       expect(players.every((p) => p.nationality != null), isTrue);
       expect(players.every((p) => p.positionsDesc != null), isTrue);
       expect(players.every((p) => p.marketValue > 0), isTrue);
+
+      // Maaş, 6 katına çıkarılmış piyasa değerinden (değer / 200) türetilir.
+      final playersById = {for (final player in players) player.id: player};
+      for (final contract in clubContracts) {
+        final player = playersById[contract.playerId]!;
+        final expected = (player.marketValue / 200).round();
+        expect(contract.weeklySalary, expected < 500 ? 500 : expected);
+      }
     },
     timeout: const Timeout(Duration(minutes: 5)),
   );
