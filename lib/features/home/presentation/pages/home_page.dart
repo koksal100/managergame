@@ -43,6 +43,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     const PlayersPage(),
     const ScoutingPage(),
     const AgentsPage(),
+    // Competitions tab. Alt navigasyon dock'u görünür kalır.
+    const LeaguesPage(embedded: true),
   ];
 
   @override
@@ -109,14 +111,13 @@ class _HomePageState extends ConsumerState<HomePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Sol Buton (Kupa/Lig)
+          // Sol Buton (Kupa/Lig) — seçiliyken aynı sayfa içinde gösterilir,
+          // böylece alt navigasyon bar ekranda kalır.
           _SimpIconButton(
             icon: Icons.emoji_events_outlined,
             color: Colors.amberAccent,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const LeaguesPage()),
-            ),
+            isSelected: _currentIndex == 4,
+            onTap: () => setState(() => _currentIndex = 4),
           ),
 
           // Orta Navigasyon İkonları
@@ -1000,11 +1001,13 @@ class _SimpIconButton extends StatelessWidget {
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
+  final bool isSelected;
 
   const _SimpIconButton({
     required this.icon,
     required this.color,
     required this.onTap,
+    this.isSelected = false,
   });
 
   @override
@@ -1014,8 +1017,11 @@ class _SimpIconButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: isSelected
+              ? Colors.white.withOpacity(0.18)
+              : Colors.white.withOpacity(0.05),
           shape: BoxShape.circle,
+          border: isSelected ? Border.all(color: Colors.white24) : null,
         ),
         child: Icon(icon, color: color, size: 24),
       ),
