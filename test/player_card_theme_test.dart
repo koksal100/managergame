@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:managergame/features/players/presentation/theme/player_card_theme.dart';
 
@@ -26,5 +27,47 @@ void main() {
 
     expect(themes.map((theme) => theme.accent).toSet(), hasLength(5));
     expect(themes.map((theme) => theme.background).toSet(), hasLength(5));
+  });
+
+  test('Mevkiler kart renk gruplarına doğru eşlenir', () {
+    expect(PlayerCardTheme.positionGroup('GK'), PlayerPositionGroup.goalkeeper);
+    expect(PlayerCardTheme.positionGroup('DC'), PlayerPositionGroup.defender);
+    expect(PlayerCardTheme.positionGroup('DR'), PlayerPositionGroup.defender);
+    expect(PlayerCardTheme.positionGroup('DL'), PlayerPositionGroup.defender);
+    expect(PlayerCardTheme.positionGroup('MC'), PlayerPositionGroup.midfielder);
+    expect(
+      PlayerCardTheme.positionGroup('DMC'),
+      PlayerPositionGroup.midfielder,
+    );
+    expect(
+      PlayerCardTheme.positionGroup('AMC'),
+      PlayerPositionGroup.midfielder,
+    );
+    expect(PlayerCardTheme.positionGroup('ST'), PlayerPositionGroup.forward);
+    expect(PlayerCardTheme.positionGroup(''), PlayerPositionGroup.unknown);
+
+    // Defans yeşil, orta saha sarı-turuncu, forvet kırmızı olmalı.
+    expect(PlayerCardTheme.positionColor('DC').green, greaterThan(200));
+    expect(PlayerCardTheme.positionColor('MC').red, greaterThan(200));
+    expect(PlayerCardTheme.positionColor('ST').red, greaterThan(200));
+  });
+
+  test('Satır dekorasyonu mevki arka planı ve overall kenarlığı kullanır', () {
+    final lowOverall = PlayerCardTheme.rowDecoration(
+      position: 'DC',
+      overall: 60,
+    );
+    final highOverall = PlayerCardTheme.rowDecoration(
+      position: 'DC',
+      overall: 90,
+    );
+
+    final lowBorder = (lowOverall.border! as Border).top.color;
+    final highBorder = (highOverall.border! as Border).top.color;
+    expect(lowBorder, isNot(highBorder));
+    expect(lowOverall.boxShadow, isNotEmpty);
+    expect(highOverall.boxShadow, isNotEmpty);
+    // Arka plan mevkiye, kenarlık/gölge overall'a bağlıdır.
+    expect(lowOverall.color, highOverall.color);
   });
 }

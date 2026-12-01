@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../players/domain/entities/player.dart';
 import '../../../players/domain/entities/player_filter.dart';
 import '../../../players/presentation/providers/player_provider.dart';
+import '../../../players/presentation/theme/player_card_theme.dart';
 import '../../../players/presentation/widgets/player_detail_dialog.dart';
 import '../../../players/presentation/widgets/player_face_image.dart';
 import '../../../players/presentation/widgets/player_filter_modal.dart';
@@ -200,10 +201,11 @@ class ScoutingPage extends ConsumerWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withOpacity(0.1)),
+        decoration: PlayerCardTheme.rowDecoration(
+          position: player.position,
+          overall: player.ca.round(),
+          borderRadius: 12,
+          base: Colors.white.withValues(alpha: 0.08),
         ),
         child: Row(
           children: [

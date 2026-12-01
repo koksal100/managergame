@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../players/presentation/providers/player_provider.dart';
+import '../../../players/presentation/theme/player_card_theme.dart';
 import '../../../players/presentation/widgets/player_detail_dialog.dart';
 import '../../../players/presentation/widgets/player_face_image.dart';
 import '../widgets/club_transfer_history.dart';
@@ -189,10 +190,11 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage>
               child: Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                decoration: PlayerCardTheme.rowDecoration(
+                  position: player.position,
+                  overall: player.ca.round(),
+                  borderRadius: 8,
+                  base: Colors.white.withValues(alpha: 0.05),
                 ),
                 child: Row(
                   children: [

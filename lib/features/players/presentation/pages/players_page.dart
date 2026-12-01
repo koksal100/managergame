@@ -5,6 +5,7 @@ import '../../../agents/providers/user_agent_provider.dart';
 import '../../../contracts/presentation/pages/contracts_page.dart';
 import '../../../office/providers/office_provider.dart';
 import '../providers/player_provider.dart';
+import '../theme/player_card_theme.dart';
 import '../widgets/player_detail_dialog.dart';
 import '../widgets/player_face_image.dart';
 
@@ -290,9 +291,16 @@ class _MyAgencyTab extends ConsumerWidget {
           itemCount: players.length,
           itemBuilder: (context, index) {
             final player = players[index];
+            final cardTheme = PlayerCardTheme.forOverall(player.ca.round());
             return Padding(
               padding: const EdgeInsets.only(bottom: 12.0),
               child: GlassContainer(
+                backgroundColor: Color.alphaBlend(
+                  PlayerCardTheme.positionTint(player.position),
+                  const Color(0xA61E1E1E),
+                ),
+                borderColor: cardTheme.accent.withValues(alpha: 0.4),
+                shadowColor: cardTheme.accent.withValues(alpha: 0.18),
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(8),
                   leading: PlayerFaceThumb(player: player, size: 44),

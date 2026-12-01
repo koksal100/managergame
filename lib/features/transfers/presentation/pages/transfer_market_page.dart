@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../providers/transfer_provider.dart';
+import '../../../players/presentation/theme/player_card_theme.dart';
 import '../../../players/presentation/widgets/player_detail_dialog.dart';
 import '../../../players/presentation/widgets/player_face_image.dart';
 import '../../../../core/providers/game_date_provider.dart';
@@ -686,9 +687,18 @@ class _NeedDataRow extends ConsumerWidget {
             }
           },
           child: Container(
-            color: index % 2 == 0
-                ? Colors.transparent
-                : Colors.white.withOpacity(0.02),
+            decoration: player == null
+                ? null
+                : PlayerCardTheme.rowDecoration(
+                    position: player.position,
+                    overall: player.ca.round(),
+                    borderRadius: 8,
+                    base: index.isEven
+                        ? Colors.transparent
+                        : Colors.white.withValues(alpha: 0.02),
+                    glowBlur: 6,
+                    glowAlpha: 0.12,
+                  ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             height: 60,
             child: Row(
@@ -766,9 +776,16 @@ class _TransferHistoryRow extends ConsumerWidget {
             builder: (context) => PlayerDetailDialog(player: player),
           ),
           child: Container(
-            color: index % 2 == 0
-                ? Colors.transparent
-                : Colors.white.withOpacity(0.02),
+            decoration: PlayerCardTheme.rowDecoration(
+              position: player.position,
+              overall: player.ca.round(),
+              borderRadius: 8,
+              base: index.isEven
+                  ? Colors.transparent
+                  : Colors.white.withValues(alpha: 0.02),
+              glowBlur: 6,
+              glowAlpha: 0.12,
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
@@ -891,10 +908,11 @@ class _ActiveOfferRow extends ConsumerWidget {
               child: Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E1E),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.white.withOpacity(0.05)),
+                decoration: PlayerCardTheme.rowDecoration(
+                  position: player.position,
+                  overall: player.ca.round(),
+                  borderRadius: 8,
+                  base: const Color(0xFF1E1E1E),
                 ),
                 child: Row(
                   children: [

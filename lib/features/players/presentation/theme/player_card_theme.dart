@@ -79,4 +79,101 @@ class PlayerCardTheme {
     headerStart: Color(0xFF000000),
     headerEnd: Color(0xFF1F1F1F),
   );
+
+  /// Oyuncunun mevkisini kart arka planında kullanılan üç ana gruba ayırır.
+  static PlayerPositionGroup positionGroup(String position) {
+    final p = position.trim().toUpperCase();
+    if (p.isEmpty) return PlayerPositionGroup.unknown;
+
+    if (p == 'GK' || p.startsWith('GK')) return PlayerPositionGroup.goalkeeper;
+
+    // DMC/DM defensif orta saha sayılır; "D" ile başlasa da orta saha grubuna
+    // girer.
+    if (p == 'DM' || p == 'DMC' || p.startsWith('DM')) {
+      return PlayerPositionGroup.midfielder;
+    }
+
+    if (p.startsWith('D') ||
+        p == 'CB' ||
+        p == 'LB' ||
+        p == 'RB' ||
+        p.contains('WB')) {
+      return PlayerPositionGroup.defender;
+    }
+
+    if (p == 'ST' ||
+        p == 'CF' ||
+        p == 'FW' ||
+        p == 'FWD' ||
+        p.startsWith('LW') ||
+        p.startsWith('RW')) {
+      return PlayerPositionGroup.forward;
+    }
+
+    // MC, MR, ML, AMC, AML, AMR ...
+    if (p.contains('M')) return PlayerPositionGroup.midfielder;
+
+    return PlayerPositionGroup.unknown;
+  }
+
+  /// Mevki grubunun temel rengi.
+  ///
+  /// * Defans → yeşil
+  /// * Orta saha → sarı-turuncu
+  /// * Forvet → kırmızı
+  /// * Kaleci → açık mavi (ayırt edilebilmesi için)
+  static Color positionColor(String position) {
+    switch (positionGroup(position)) {
+      case PlayerPositionGroup.goalkeeper:
+        return const Color(0xFF4FC3F7);
+      case PlayerPositionGroup.defender:
+        return const Color(0xFF4ADE80);
+      case PlayerPositionGroup.midfielder:
+        return const Color(0xFFF59E0B);
+      case PlayerPositionGroup.forward:
+        return const Color(0xFFF87171);
+      case PlayerPositionGroup.unknown:
+        return const Color(0xFFB0BEC5);
+    }
+  }
+
+  /// Liste satırlarında kullanılan hafif saydam mevki rengi.
+  static Color positionTint(String position, {double alpha = 0.14}) {
+    return positionColor(position).withValues(alpha: alpha);
+  }
+
+  /// Overall'a göre hafif gölgeli kenarlık ve mevki renkli arka plan.
+  ///
+  /// [base] satırın mevcut arka plan rengidir; mevki rengi bunun üzerine
+  /// hafifçe karıştırılır. Kenarlık ve dış gölge overall temasının vurgu
+  /// rengini kullanır.
+  static BoxDecoration rowDecoration({
+    required String position,
+    required int overall,
+    double borderRadius = 12,
+    Color base = const Color(0x14FFFFFF),
+    double borderAlpha = 0.40,
+    double glowAlpha = 0.18,
+    double glowBlur = 10,
+  }) {
+    final theme = forOverall(overall);
+    return BoxDecoration(
+      color: Color.alphaBlend(positionTint(position), base),
+      borderRadius: BorderRadius.circular(borderRadius),
+      border: Border.all(
+        color: theme.accent.withValues(alpha: borderAlpha),
+        width: 1,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: theme.accent.withValues(alpha: glowAlpha),
+          blurRadius: glowBlur,
+          spreadRadius: 0.5,
+        ),
+      ],
+    );
+  }
 }
+
+/// Kart arka plan rengini belirleyen mevki grupları.
+enum PlayerPositionGroup { goalkeeper, defender, midfielder, forward, unknown }

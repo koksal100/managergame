@@ -10,6 +10,14 @@ class GlassContainer extends StatelessWidget {
   final Color backgroundColor;
   final double borderRadius;
 
+  /// Kenarlık rengi. `null` olduğunda mevcut varsayılan beyaz kenarlık
+  /// kullanılır.
+  final Color? borderColor;
+
+  /// Kenarlığın dışına düşen yumuşak gölge rengi. `null` olduğunda gölge
+  /// çizilmez.
+  final Color? shadowColor;
+
   const GlassContainer({
     super.key,
     required this.child,
@@ -18,11 +26,13 @@ class GlassContainer extends StatelessWidget {
     this.blurAmount = 15.0,
     this.backgroundColor = const Color(0xA61E1E1E), // 0xA6 is ~65% opacity
     this.borderRadius = 24.0,
+    this.borderColor,
+    this.shadowColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    final content = ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blurAmount, sigmaY: blurAmount),
@@ -33,13 +43,26 @@ class GlassContainer extends StatelessWidget {
             color: backgroundColor,
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: Colors.white.withOpacity(0.08), 
+              color: borderColor ?? Colors.white.withOpacity(0.08),
               width: 1,
             ),
           ),
           child: child,
         ),
       ),
+    );
+
+    if (shadowColor == null) return content;
+
+    // Gölge ClipRRect tarafından kırpılmasın diye dışarıda çizilir.
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(borderRadius),
+        boxShadow: [
+          BoxShadow(color: shadowColor!, blurRadius: 14, spreadRadius: 1),
+        ],
+      ),
+      child: content,
     );
   }
 }
