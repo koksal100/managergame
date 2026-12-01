@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/player.dart';
+import 'player_face_image.dart';
 
 class PlayerListItem extends StatelessWidget {
   final Player player;
@@ -14,17 +15,7 @@ class PlayerListItem extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: _getPositionColor(player.position),
-          child: Text(
-            player.position,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-          ),
-        ),
+        leading: PlayerFaceThumb(player: player, size: 44),
         title: Text(
           player.name,
           style: const TextStyle(
@@ -33,8 +24,10 @@ class PlayerListItem extends StatelessWidget {
           ),
         ),
         subtitle: Text(
-          "Age: ${player.age} • OVR: ${player.ca}",
+          "${player.position} • Age: ${player.age} • OVR: ${player.ca}",
           style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         trailing: Text(
           _formatCurrency(player.marketValue),
@@ -46,22 +39,6 @@ class PlayerListItem extends StatelessWidget {
         onTap: onTap,
       ),
     );
-  }
-
-  Color _getPositionColor(String position) {
-    if (['GK'].contains(position)) {
-      return Colors.orange;
-    }
-    if (['DL', 'DC', 'DR'].contains(position)) {
-      return Colors.green;
-    }
-    if (['DMC', 'MC', 'AMC', 'ML', 'MR'].contains(position)) {
-      return Colors.amber.shade700;
-    }
-    if (['AML', 'AMR', 'ST', 'FWD'].contains(position)) {
-      return Colors.redAccent;
-    }
-    return Colors.blueGrey;
   }
 
   String _formatCurrency(int value) {

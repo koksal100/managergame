@@ -4,6 +4,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../providers/transfer_provider.dart';
 import '../../../players/presentation/widgets/player_detail_dialog.dart';
+import '../../../players/presentation/widgets/player_face_image.dart';
 import '../../../../core/providers/game_date_provider.dart';
 import '../widgets/suggest_player_dialog.dart';
 
@@ -13,7 +14,7 @@ import '../widgets/suggest_player_dialog.dart';
 enum HistoryColumn { date, fee }
 
 final historySortColumnProvider = StateProvider<HistoryColumn>(
-  (ref) => HistoryColumn.date,
+  (ref) => HistoryColumn.fee,
 );
 final historySortAscendingProvider = StateProvider<bool>((ref) => false);
 
@@ -612,6 +613,10 @@ class _NeedDataRow extends ConsumerWidget {
         } else {
           // Sell Row Cells
           rowChildren = [
+            if (player != null) ...[
+              PlayerFaceThumb(player: player, size: 36),
+              const SizedBox(width: 10),
+            ],
             // Player Name & Club
             Expanded(
               flex: 4,
@@ -774,6 +779,8 @@ class _TransferHistoryRow extends ConsumerWidget {
                     style: const TextStyle(color: Colors.white38, fontSize: 11),
                   ),
                 ),
+                PlayerFaceThumb(player: player, size: 30),
+                const SizedBox(width: 8),
                 Expanded(
                   flex: 4,
                   child: Text(
@@ -891,6 +898,8 @@ class _ActiveOfferRow extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
+                    PlayerFaceThumb(player: player, size: 38),
+                    const SizedBox(width: 10),
                     Expanded(
                       flex: 4,
                       child: Column(

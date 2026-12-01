@@ -4,6 +4,7 @@ import '../../../players/domain/entities/player.dart';
 import '../../../players/domain/entities/player_filter.dart';
 import '../../../players/presentation/providers/player_provider.dart';
 import '../../../players/presentation/widgets/player_detail_dialog.dart';
+import '../../../players/presentation/widgets/player_face_image.dart';
 import '../../../players/presentation/widgets/player_filter_modal.dart';
 
 class ScoutingPage extends ConsumerWidget {
@@ -159,6 +160,10 @@ class ScoutingPage extends ConsumerWidget {
                         horizontal: 16,
                         vertical: 4,
                       ),
+                      // Yüzler yalnızca satır kurulduğunda üretilir; küçük
+                      // önbellek alanı sayesinde ekran dışındaki oyuncular
+                      // topluca çizilmez.
+                      cacheExtent: 180,
                       itemCount: players.length,
                       itemBuilder: (context, index) {
                         final player = players[index];
@@ -202,19 +207,9 @@ class ScoutingPage extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            // Player Icon / Avatar
-            CircleAvatar(
-              backgroundColor: Colors.blueGrey.shade900,
-              child: Text(
-                player.position,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
+            // Player Portrait (lazy — yalnızca görünür satırda çizilir)
+            PlayerFaceThumb(player: player, size: 44),
+            const SizedBox(width: 12),
 
             // Player Info
             Expanded(
@@ -230,8 +225,10 @@ class ScoutingPage extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    'Age: ${player.age} • CA: ${player.ca} • PA: ${player.pa} • Val: ${_formatCurrency(player.marketValue)}',
+                    '${player.position} • Age: ${player.age} • CA: ${player.ca} • PA: ${player.pa} • Val: ${_formatCurrency(player.marketValue)}',
                     style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),

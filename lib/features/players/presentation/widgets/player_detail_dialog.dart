@@ -10,6 +10,7 @@ import '../../domain/services/managed_player_action_service.dart';
 import '../../domain/entities/player.dart';
 import '../../../contracts/providers/contract_provider.dart';
 import 'negotiation_game_dialog.dart';
+import 'player_face_image.dart';
 import 'player_history_tab.dart';
 
 class PlayerDetailDialog extends ConsumerStatefulWidget {
@@ -121,8 +122,15 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
             _buildStatRow('Age', '${player.age}', icon: Icons.cake),
             _buildStatRow(
               'Position',
-              player.position,
+              player.positionsDesc?.isNotEmpty == true
+                  ? '${player.position} (${player.positionsDesc})'
+                  : player.position,
               icon: Icons.sports_soccer,
+            ),
+            _buildStatRow(
+              'Nationality',
+              player.nationality ?? 'Unknown',
+              icon: Icons.public,
             ),
             _buildStatRow(
               'Market Value',
@@ -154,6 +162,19 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
             player.pa.toDouble(),
             isPotential: true,
           ),
+
+          if (player.attack != null) ...[
+            const SizedBox(height: 16),
+            _buildSectionTitle('Attributes'),
+            const SizedBox(height: 10),
+            _buildAttributeBar('Attacking', player.attack!),
+            const SizedBox(height: 8),
+            _buildAttributeBar('Defending', player.defense ?? 0),
+            const SizedBox(height: 8),
+            _buildAttributeBar('Physical', player.physical ?? 0),
+            const SizedBox(height: 8),
+            _buildAttributeBar('Goalkeeping', player.goalkeeping ?? 0),
+          ],
 
           const SizedBox(height: 20),
           _buildSectionTitle('Career Info'),
@@ -299,13 +320,8 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
                 child: CircleAvatar(
                   radius: 35,
                   backgroundColor: Colors.grey.shade800,
-                  child: Text(
-                    player.position,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                  child: ClipOval(
+                    child: PlayerFaceAvatar(player: player, size: 70),
                   ),
                 ),
               ),
@@ -442,6 +458,46 @@ class _PlayerDetailDialogState extends ConsumerState<PlayerDetailDialog> {
             backgroundColor: Colors.grey.shade800,
             color: barColor,
             minHeight: 8,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAttributeBar(String label, double value) {
+    final double percentage = (value / 20).clamp(0.0, 1.0);
+    final Color barColor = value >= 15
+        ? Colors.greenAccent
+        : (value >= 10 ? Colors.blueAccent : Colors.orangeAccent);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+            Text(
+              '${value.toStringAsFixed(1)}/20',
+              style: TextStyle(
+                color: barColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: percentage,
+            backgroundColor: Colors.grey.shade800,
+            color: barColor,
+            minHeight: 6,
           ),
         ),
       ],

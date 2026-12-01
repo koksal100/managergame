@@ -6,6 +6,7 @@ import '../../../contracts/presentation/pages/contracts_page.dart';
 import '../../../office/providers/office_provider.dart';
 import '../providers/player_provider.dart';
 import '../widgets/player_detail_dialog.dart';
+import '../widgets/player_face_image.dart';
 
 class PlayersPage extends ConsumerStatefulWidget {
   const PlayersPage({super.key});
@@ -294,17 +295,7 @@ class _MyAgencyTab extends ConsumerWidget {
               child: GlassContainer(
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(8),
-                  leading: CircleAvatar(
-                    backgroundColor: _getPositionColor(player.position),
-                    child: Text(
-                      player.position,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
+                  leading: PlayerFaceThumb(player: player, size: 44),
                   title: Text(
                     player.name,
                     style: const TextStyle(
@@ -313,8 +304,10 @@ class _MyAgencyTab extends ConsumerWidget {
                     ),
                   ),
                   subtitle: Text(
-                    "Age: ${player.age} • OVR: ${player.ca}",
+                    "${player.position} • Age: ${player.age} • OVR: ${player.ca}",
                     style: TextStyle(color: Colors.white.withOpacity(0.7)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   trailing: Text(
                     _formatCurrency(player.marketValue),
@@ -342,18 +335,6 @@ class _MyAgencyTab extends ConsumerWidget {
       ),
     );
   }
-}
-
-Color _getPositionColor(String position) {
-  if (['GK'].contains(position)) return Colors.orange;
-  if (['DL', 'DC', 'DR'].contains(position)) return Colors.green;
-  if (['DMC', 'MC', 'AMC', 'ML', 'MR'].contains(position)) {
-    return Colors.amber.shade700;
-  }
-  if (['AML', 'AMR', 'ST', 'FWD'].contains(position)) {
-    return Colors.redAccent;
-  }
-  return Colors.blueGrey;
 }
 
 String _formatCurrency(int value) {

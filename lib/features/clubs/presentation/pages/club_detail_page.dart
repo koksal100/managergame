@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../players/presentation/providers/player_provider.dart';
 import '../../../players/presentation/widgets/player_detail_dialog.dart';
+import '../../../players/presentation/widgets/player_face_image.dart';
 import '../widgets/club_transfer_history.dart';
 import '../../providers/club_provider.dart';
 
@@ -195,26 +196,9 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage>
                 ),
                 child: Row(
                   children: [
-                    // Position Circle
-                    Container(
-                      width: 36,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _getPositionColor(player.position),
-                        border: Border.all(color: Colors.white30, width: 1),
-                      ),
-                      child: Text(
-                        player.position.substring(0, 1),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
+                    // Player Portrait (lazy — yalnızca görünür satırda çizilir)
+                    PlayerFaceThumb(player: player, size: 40),
+                    const SizedBox(width: 14),
 
                     // Name and Age
                     Expanded(
@@ -230,11 +214,13 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage>
                             ),
                           ),
                           Text(
-                            'Age: ${player.age} | Rat: ${player.ca} | Val: ${_formatCurrency(player.marketValue)}',
+                            '${player.position} • Age: ${player.age} | Rat: ${player.ca} | Val: ${_formatCurrency(player.marketValue)}',
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.6),
                               fontSize: 12,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -261,17 +247,6 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage>
         ),
       ),
     );
-  }
-
-  Color _getPositionColor(String position) {
-    if (['GK'].contains(position)) return Colors.orange; // GK: Orange
-    if (['DL', 'DC', 'DR', 'DEF'].contains(position))
-      return Colors.green; // Defenders: Green
-    if (['DMC', 'MC', 'AMC', 'ML', 'MR', 'MID'].contains(position))
-      return Colors.amber; // Midfielders: Yellow/Amber
-    if (['AML', 'AMR', 'ST', 'FWD'].contains(position))
-      return Colors.blue.shade900; // Forwards: Dark Blue
-    return Colors.grey;
   }
 
   String _formatCurrency(int value) {
