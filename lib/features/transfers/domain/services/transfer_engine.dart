@@ -14,23 +14,42 @@ class TransferEngine {
 
   TransferEngine(this.database);
 
-  // Position mapping
+  // Position mapping. Seed verisi DC/DR/DL/DMC/MC/MR/ML/AMC/AML/AMR gibi
+  // ayrıntılı kodlar kullandığı için tüm varyantlar burada tanımlı olmalı;
+  // aksi halde bilinmeyen pozisyonlar 'MID' sayılır ve defans ihtiyaçları
+  // hiçbir zaman karşılanamaz.
   static const Map<String, String> positionCategories = {
     'GK': 'GK',
     'DEF': 'DEF',
     'CB': 'DEF',
     'LB': 'DEF',
     'RB': 'DEF',
+    'DC': 'DEF',
+    'DL': 'DEF',
+    'DR': 'DEF',
+    'SW': 'DEF',
+    'WB': 'DEF',
+    'LWB': 'DEF',
+    'RWB': 'DEF',
     'MID': 'MID',
     'CM': 'MID',
     'DM': 'MID',
     'AM': 'MID',
     'LM': 'MID',
     'RM': 'MID',
+    'MC': 'MID',
+    'DMC': 'MID',
+    'AMC': 'MID',
+    'ML': 'MID',
+    'MR': 'MID',
+    'AML': 'MID',
+    'AMR': 'MID',
     'FWD': 'FWD',
     'ST': 'FWD',
     'LW': 'FWD',
     'RW': 'FWD',
+    'CF': 'FWD',
+    'FW': 'FWD',
   };
 
   static const Map<String, int> minimumPlayersByCategory = {
@@ -267,13 +286,16 @@ class TransferEngine {
       return (positionCategories[p.position] ?? 'MID') == positionCategory;
     }).toList();
 
-    final existingBuyNeed =
+    // Aynı kulüp/pozisyon için birden fazla açık ihtiyaç olabilir; bu yüzden
+    // getSingleOrNull yerine ilk kaydı kullanıyoruz.
+    final existingBuyNeeds =
         await (database.select(database.transferNeeds)
               ..where((t) => t.clubId.equals(clubId))
               ..where((t) => t.type.equals('buy'))
               ..where((t) => t.isFulfilled.equals(false))
               ..where((t) => t.targetPosition.equals(positionCategory)))
-            .getSingleOrNull();
+            .get();
+    final existingBuyNeed = existingBuyNeeds.firstOrNull;
 
     final minimumCount = minimumPlayersByCategory[positionCategory] ?? 4;
     final overallAvgCa =
@@ -323,7 +345,9 @@ class TransferEngine {
       return;
     }
 
-    final existingSellNeedForCategory =
+    // Bir pozisyon grubunda birden fazla satış ilanı olabilir; bu yüzden
+    // getSingleOrNull yerine listeyi çekip ilk kaydı kontrol ediyoruz.
+    final existingSellNeedsForCategory =
         await (database.select(database.transferNeeds)
               ..where((t) => t.clubId.equals(clubId))
               ..where((t) => t.type.equals('sell'))
@@ -333,9 +357,9 @@ class TransferEngine {
                   playersInCategory.map((p) => p.id).toList(),
                 ),
               ))
-            .getSingleOrNull();
+            .get();
 
-    if (existingSellNeedForCategory != null) return;
+    if (existingSellNeedsForCategory.isNotEmpty) return;
 
     final sellCandidates = List<Player>.from(playersInCategory)
       ..sort((a, b) => a.ca.compareTo(b.ca));
@@ -629,13 +653,14 @@ class TransferEngine {
       }
 
       // Evaluate ONLY the best offer
-      // Get the sell need
-      final sellNeed =
+      // Get the sell need. Aynı oyuncu için mükerrer ilan olabilir; ilkini al.
+      final sellNeeds =
           await (database.select(database.transferNeeds)
                 ..where((t) => t.type.equals('sell'))
                 ..where((t) => t.clubId.equals(bestOffer.toClubId))
                 ..where((t) => t.playerToSellId.equals(bestOffer.playerId)))
-              .getSingleOrNull();
+              .get();
+      final sellNeed = sellNeeds.firstOrNull;
 
       bool accepted = false;
 

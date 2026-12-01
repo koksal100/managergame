@@ -187,18 +187,20 @@ class SuggestPlayerDialog extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: isFit ? () {
-            Navigator.of(context).pop();
-            showDialog(
-              context: context,
-              builder: (context) => TransferNegotiationDialog(
-                player: player,
-                need: need,
-                currentWeek: currentWeek,
-                season: season,
-              ),
-            );
-          } : null,
+          onTap: isFit
+              ? () {
+                  Navigator.of(context).pop();
+                  showDialog(
+                    context: context,
+                    builder: (context) => TransferNegotiationDialog(
+                      player: player,
+                      need: need,
+                      currentWeek: currentWeek,
+                      season: season,
+                    ),
+                  );
+                }
+              : null,
           child: Padding(
             padding: const EdgeInsets.all(12.0),
             child: Opacity(
@@ -216,79 +218,79 @@ class SuggestPlayerDialog extends ConsumerWidget {
                           ? kAccentColor.withOpacity(0.2)
                           : Colors.white10,
                     ),
-                  child: Text(
-                    player.position,
-                    style: TextStyle(
-                      color: isFit ? kAccentColor : Colors.white70,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                    child: Text(
+                      player.position,
+                      style: TextStyle(
+                        color: isFit ? kAccentColor : Colors.white70,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
+                  const SizedBox(width: 14),
 
-                // 2. Info Column
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            player.name,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                  // 2. Info Column
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              player.name,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (isFit) ...[
-                            const SizedBox(width: 6),
-                            const Icon(
-                              Icons.check_circle,
-                              size: 14,
-                              color: kAccentColor,
+                            if (isFit) ...[
+                              const SizedBox(width: 6),
+                              const Icon(
+                                Icons.check_circle,
+                                size: 14,
+                                color: kAccentColor,
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            _buildStatTag('${player.ca}', Colors.white),
+                            const SizedBox(width: 8),
+                            _buildStatTag('${player.age} yrs', Colors.white54),
+                            const SizedBox(width: 8),
+                            Text(
+                              _formatCurrency(player.marketValue),
+                              style: const TextStyle(
+                                color: kMoneyColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'monospace',
+                              ),
                             ),
                           ],
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          _buildStatTag('${player.ca}', Colors.white),
-                          const SizedBox(width: 8),
-                          _buildStatTag('${player.age} yrs', Colors.white54),
-                          const SizedBox(width: 8),
-                          Text(
-                            _formatCurrency(player.marketValue),
-                            style: const TextStyle(
-                              color: kMoneyColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
 
-                // 3. Action Icon
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isFit ? kAccentColor : Colors.white10,
-                    borderRadius: BorderRadius.circular(8),
+                  // 3. Action Icon
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: isFit ? kAccentColor : Colors.white10,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.arrow_forward,
+                      size: 16,
+                      color: isFit ? Colors.black : Colors.white54,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.arrow_forward,
-                    size: 16,
-                    color: isFit ? Colors.black : Colors.white54,
-                  ),
-                ),
-              ],
+                ],
               ),
             ),
           ),
@@ -346,10 +348,40 @@ class SuggestPlayerDialog extends ConsumerWidget {
   }
 
   String _mapPosition(String pos) {
-    if (['CB', 'RB', 'LB', 'RWB', 'LWB'].contains(pos)) return 'DEF';
-    if (['CM', 'DM', 'AM', 'LM', 'RM'].contains(pos)) return 'MID';
-    if (['ST', 'LW', 'RW', 'CF'].contains(pos)) return 'FWD';
     if (['GK'].contains(pos)) return 'GK';
+    if ([
+      'CB',
+      'RB',
+      'LB',
+      'RWB',
+      'LWB',
+      'DC',
+      'DR',
+      'DL',
+      'SW',
+      'WB',
+      'DEF',
+    ].contains(pos)) {
+      return 'DEF';
+    }
+    if ([
+      'CM',
+      'DM',
+      'AM',
+      'LM',
+      'RM',
+      'MC',
+      'DMC',
+      'AMC',
+      'ML',
+      'MR',
+      'AML',
+      'AMR',
+      'MID',
+    ].contains(pos)) {
+      return 'MID';
+    }
+    if (['ST', 'LW', 'RW', 'CF', 'FW', 'FWD'].contains(pos)) return 'FWD';
     return pos;
   }
 
