@@ -1282,6 +1282,90 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
+  @override
+  late final GeneratedColumn<int> uid = GeneratedColumn<int>(
+    'uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nationalityIdMeta = const VerificationMeta(
+    'nationalityId',
+  );
+  @override
+  late final GeneratedColumn<int> nationalityId = GeneratedColumn<int>(
+    'nationality_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nationalityMeta = const VerificationMeta(
+    'nationality',
+  );
+  @override
+  late final GeneratedColumn<String> nationality = GeneratedColumn<String>(
+    'nationality',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positionsDescMeta = const VerificationMeta(
+    'positionsDesc',
+  );
+  @override
+  late final GeneratedColumn<String> positionsDesc = GeneratedColumn<String>(
+    'positions_desc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attackMeta = const VerificationMeta('attack');
+  @override
+  late final GeneratedColumn<double> attack = GeneratedColumn<double>(
+    'attack',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defenseMeta = const VerificationMeta(
+    'defense',
+  );
+  @override
+  late final GeneratedColumn<double> defense = GeneratedColumn<double>(
+    'defense',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _physicalMeta = const VerificationMeta(
+    'physical',
+  );
+  @override
+  late final GeneratedColumn<double> physical = GeneratedColumn<double>(
+    'physical',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _goalkeepingMeta = const VerificationMeta(
+    'goalkeeping',
+  );
+  @override
+  late final GeneratedColumn<double> goalkeeping = GeneratedColumn<double>(
+    'goalkeeping',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1294,6 +1378,14 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
     pa,
     reputation,
     marketValue,
+    uid,
+    nationalityId,
+    nationality,
+    positionsDesc,
+    attack,
+    defense,
+    physical,
+    goalkeeping,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1375,11 +1467,75 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
     } else if (isInserting) {
       context.missing(_marketValueMeta);
     }
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
+    }
+    if (data.containsKey('nationality_id')) {
+      context.handle(
+        _nationalityIdMeta,
+        nationalityId.isAcceptableOrUnknown(
+          data['nationality_id']!,
+          _nationalityIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('nationality')) {
+      context.handle(
+        _nationalityMeta,
+        nationality.isAcceptableOrUnknown(
+          data['nationality']!,
+          _nationalityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('positions_desc')) {
+      context.handle(
+        _positionsDescMeta,
+        positionsDesc.isAcceptableOrUnknown(
+          data['positions_desc']!,
+          _positionsDescMeta,
+        ),
+      );
+    }
+    if (data.containsKey('attack')) {
+      context.handle(
+        _attackMeta,
+        attack.isAcceptableOrUnknown(data['attack']!, _attackMeta),
+      );
+    }
+    if (data.containsKey('defense')) {
+      context.handle(
+        _defenseMeta,
+        defense.isAcceptableOrUnknown(data['defense']!, _defenseMeta),
+      );
+    }
+    if (data.containsKey('physical')) {
+      context.handle(
+        _physicalMeta,
+        physical.isAcceptableOrUnknown(data['physical']!, _physicalMeta),
+      );
+    }
+    if (data.containsKey('goalkeeping')) {
+      context.handle(
+        _goalkeepingMeta,
+        goalkeeping.isAcceptableOrUnknown(
+          data['goalkeeping']!,
+          _goalkeepingMeta,
+        ),
+      );
+    }
     return context;
   }
 
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {uid},
+  ];
   @override
   Player map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -1424,6 +1580,38 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
         DriftSqlType.int,
         data['${effectivePrefix}market_value'],
       )!,
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uid'],
+      ),
+      nationalityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nationality_id'],
+      ),
+      nationality: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nationality'],
+      ),
+      positionsDesc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}positions_desc'],
+      ),
+      attack: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}attack'],
+      ),
+      defense: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}defense'],
+      ),
+      physical: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}physical'],
+      ),
+      goalkeeping: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}goalkeeping'],
+      ),
     );
   }
 
@@ -1444,6 +1632,14 @@ class Player extends DataClass implements Insertable<Player> {
   final int pa;
   final int reputation;
   final int marketValue;
+  final int? uid;
+  final int? nationalityId;
+  final String? nationality;
+  final String? positionsDesc;
+  final double? attack;
+  final double? defense;
+  final double? physical;
+  final double? goalkeeping;
   const Player({
     required this.id,
     required this.name,
@@ -1455,6 +1651,14 @@ class Player extends DataClass implements Insertable<Player> {
     required this.pa,
     required this.reputation,
     required this.marketValue,
+    this.uid,
+    this.nationalityId,
+    this.nationality,
+    this.positionsDesc,
+    this.attack,
+    this.defense,
+    this.physical,
+    this.goalkeeping,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1473,6 +1677,30 @@ class Player extends DataClass implements Insertable<Player> {
     map['pa'] = Variable<int>(pa);
     map['reputation'] = Variable<int>(reputation);
     map['market_value'] = Variable<int>(marketValue);
+    if (!nullToAbsent || uid != null) {
+      map['uid'] = Variable<int>(uid);
+    }
+    if (!nullToAbsent || nationalityId != null) {
+      map['nationality_id'] = Variable<int>(nationalityId);
+    }
+    if (!nullToAbsent || nationality != null) {
+      map['nationality'] = Variable<String>(nationality);
+    }
+    if (!nullToAbsent || positionsDesc != null) {
+      map['positions_desc'] = Variable<String>(positionsDesc);
+    }
+    if (!nullToAbsent || attack != null) {
+      map['attack'] = Variable<double>(attack);
+    }
+    if (!nullToAbsent || defense != null) {
+      map['defense'] = Variable<double>(defense);
+    }
+    if (!nullToAbsent || physical != null) {
+      map['physical'] = Variable<double>(physical);
+    }
+    if (!nullToAbsent || goalkeeping != null) {
+      map['goalkeeping'] = Variable<double>(goalkeeping);
+    }
     return map;
   }
 
@@ -1492,6 +1720,28 @@ class Player extends DataClass implements Insertable<Player> {
       pa: Value(pa),
       reputation: Value(reputation),
       marketValue: Value(marketValue),
+      uid: uid == null && nullToAbsent ? const Value.absent() : Value(uid),
+      nationalityId: nationalityId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nationalityId),
+      nationality: nationality == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nationality),
+      positionsDesc: positionsDesc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(positionsDesc),
+      attack: attack == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attack),
+      defense: defense == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defense),
+      physical: physical == null && nullToAbsent
+          ? const Value.absent()
+          : Value(physical),
+      goalkeeping: goalkeeping == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goalkeeping),
     );
   }
 
@@ -1511,6 +1761,14 @@ class Player extends DataClass implements Insertable<Player> {
       pa: serializer.fromJson<int>(json['pa']),
       reputation: serializer.fromJson<int>(json['reputation']),
       marketValue: serializer.fromJson<int>(json['marketValue']),
+      uid: serializer.fromJson<int?>(json['uid']),
+      nationalityId: serializer.fromJson<int?>(json['nationalityId']),
+      nationality: serializer.fromJson<String?>(json['nationality']),
+      positionsDesc: serializer.fromJson<String?>(json['positionsDesc']),
+      attack: serializer.fromJson<double?>(json['attack']),
+      defense: serializer.fromJson<double?>(json['defense']),
+      physical: serializer.fromJson<double?>(json['physical']),
+      goalkeeping: serializer.fromJson<double?>(json['goalkeeping']),
     );
   }
   @override
@@ -1527,6 +1785,14 @@ class Player extends DataClass implements Insertable<Player> {
       'pa': serializer.toJson<int>(pa),
       'reputation': serializer.toJson<int>(reputation),
       'marketValue': serializer.toJson<int>(marketValue),
+      'uid': serializer.toJson<int?>(uid),
+      'nationalityId': serializer.toJson<int?>(nationalityId),
+      'nationality': serializer.toJson<String?>(nationality),
+      'positionsDesc': serializer.toJson<String?>(positionsDesc),
+      'attack': serializer.toJson<double?>(attack),
+      'defense': serializer.toJson<double?>(defense),
+      'physical': serializer.toJson<double?>(physical),
+      'goalkeeping': serializer.toJson<double?>(goalkeeping),
     };
   }
 
@@ -1541,6 +1807,14 @@ class Player extends DataClass implements Insertable<Player> {
     int? pa,
     int? reputation,
     int? marketValue,
+    Value<int?> uid = const Value.absent(),
+    Value<int?> nationalityId = const Value.absent(),
+    Value<String?> nationality = const Value.absent(),
+    Value<String?> positionsDesc = const Value.absent(),
+    Value<double?> attack = const Value.absent(),
+    Value<double?> defense = const Value.absent(),
+    Value<double?> physical = const Value.absent(),
+    Value<double?> goalkeeping = const Value.absent(),
   }) => Player(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1552,6 +1826,18 @@ class Player extends DataClass implements Insertable<Player> {
     pa: pa ?? this.pa,
     reputation: reputation ?? this.reputation,
     marketValue: marketValue ?? this.marketValue,
+    uid: uid.present ? uid.value : this.uid,
+    nationalityId: nationalityId.present
+        ? nationalityId.value
+        : this.nationalityId,
+    nationality: nationality.present ? nationality.value : this.nationality,
+    positionsDesc: positionsDesc.present
+        ? positionsDesc.value
+        : this.positionsDesc,
+    attack: attack.present ? attack.value : this.attack,
+    defense: defense.present ? defense.value : this.defense,
+    physical: physical.present ? physical.value : this.physical,
+    goalkeeping: goalkeeping.present ? goalkeeping.value : this.goalkeeping,
   );
   Player copyWithCompanion(PlayersCompanion data) {
     return Player(
@@ -1569,6 +1855,22 @@ class Player extends DataClass implements Insertable<Player> {
       marketValue: data.marketValue.present
           ? data.marketValue.value
           : this.marketValue,
+      uid: data.uid.present ? data.uid.value : this.uid,
+      nationalityId: data.nationalityId.present
+          ? data.nationalityId.value
+          : this.nationalityId,
+      nationality: data.nationality.present
+          ? data.nationality.value
+          : this.nationality,
+      positionsDesc: data.positionsDesc.present
+          ? data.positionsDesc.value
+          : this.positionsDesc,
+      attack: data.attack.present ? data.attack.value : this.attack,
+      defense: data.defense.present ? data.defense.value : this.defense,
+      physical: data.physical.present ? data.physical.value : this.physical,
+      goalkeeping: data.goalkeeping.present
+          ? data.goalkeeping.value
+          : this.goalkeeping,
     );
   }
 
@@ -1584,7 +1886,15 @@ class Player extends DataClass implements Insertable<Player> {
           ..write('ca: $ca, ')
           ..write('pa: $pa, ')
           ..write('reputation: $reputation, ')
-          ..write('marketValue: $marketValue')
+          ..write('marketValue: $marketValue, ')
+          ..write('uid: $uid, ')
+          ..write('nationalityId: $nationalityId, ')
+          ..write('nationality: $nationality, ')
+          ..write('positionsDesc: $positionsDesc, ')
+          ..write('attack: $attack, ')
+          ..write('defense: $defense, ')
+          ..write('physical: $physical, ')
+          ..write('goalkeeping: $goalkeeping')
           ..write(')'))
         .toString();
   }
@@ -1601,6 +1911,14 @@ class Player extends DataClass implements Insertable<Player> {
     pa,
     reputation,
     marketValue,
+    uid,
+    nationalityId,
+    nationality,
+    positionsDesc,
+    attack,
+    defense,
+    physical,
+    goalkeeping,
   );
   @override
   bool operator ==(Object other) =>
@@ -1615,7 +1933,15 @@ class Player extends DataClass implements Insertable<Player> {
           other.ca == this.ca &&
           other.pa == this.pa &&
           other.reputation == this.reputation &&
-          other.marketValue == this.marketValue);
+          other.marketValue == this.marketValue &&
+          other.uid == this.uid &&
+          other.nationalityId == this.nationalityId &&
+          other.nationality == this.nationality &&
+          other.positionsDesc == this.positionsDesc &&
+          other.attack == this.attack &&
+          other.defense == this.defense &&
+          other.physical == this.physical &&
+          other.goalkeeping == this.goalkeeping);
 }
 
 class PlayersCompanion extends UpdateCompanion<Player> {
@@ -1629,6 +1955,14 @@ class PlayersCompanion extends UpdateCompanion<Player> {
   final Value<int> pa;
   final Value<int> reputation;
   final Value<int> marketValue;
+  final Value<int?> uid;
+  final Value<int?> nationalityId;
+  final Value<String?> nationality;
+  final Value<String?> positionsDesc;
+  final Value<double?> attack;
+  final Value<double?> defense;
+  final Value<double?> physical;
+  final Value<double?> goalkeeping;
   const PlayersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -1640,6 +1974,14 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     this.pa = const Value.absent(),
     this.reputation = const Value.absent(),
     this.marketValue = const Value.absent(),
+    this.uid = const Value.absent(),
+    this.nationalityId = const Value.absent(),
+    this.nationality = const Value.absent(),
+    this.positionsDesc = const Value.absent(),
+    this.attack = const Value.absent(),
+    this.defense = const Value.absent(),
+    this.physical = const Value.absent(),
+    this.goalkeeping = const Value.absent(),
   });
   PlayersCompanion.insert({
     this.id = const Value.absent(),
@@ -1652,6 +1994,14 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     required int pa,
     required int reputation,
     required int marketValue,
+    this.uid = const Value.absent(),
+    this.nationalityId = const Value.absent(),
+    this.nationality = const Value.absent(),
+    this.positionsDesc = const Value.absent(),
+    this.attack = const Value.absent(),
+    this.defense = const Value.absent(),
+    this.physical = const Value.absent(),
+    this.goalkeeping = const Value.absent(),
   }) : name = Value(name),
        age = Value(age),
        position = Value(position),
@@ -1670,6 +2020,14 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     Expression<int>? pa,
     Expression<int>? reputation,
     Expression<int>? marketValue,
+    Expression<int>? uid,
+    Expression<int>? nationalityId,
+    Expression<String>? nationality,
+    Expression<String>? positionsDesc,
+    Expression<double>? attack,
+    Expression<double>? defense,
+    Expression<double>? physical,
+    Expression<double>? goalkeeping,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1682,6 +2040,14 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       if (pa != null) 'pa': pa,
       if (reputation != null) 'reputation': reputation,
       if (marketValue != null) 'market_value': marketValue,
+      if (uid != null) 'uid': uid,
+      if (nationalityId != null) 'nationality_id': nationalityId,
+      if (nationality != null) 'nationality': nationality,
+      if (positionsDesc != null) 'positions_desc': positionsDesc,
+      if (attack != null) 'attack': attack,
+      if (defense != null) 'defense': defense,
+      if (physical != null) 'physical': physical,
+      if (goalkeeping != null) 'goalkeeping': goalkeeping,
     });
   }
 
@@ -1696,6 +2062,14 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     Value<int>? pa,
     Value<int>? reputation,
     Value<int>? marketValue,
+    Value<int?>? uid,
+    Value<int?>? nationalityId,
+    Value<String?>? nationality,
+    Value<String?>? positionsDesc,
+    Value<double?>? attack,
+    Value<double?>? defense,
+    Value<double?>? physical,
+    Value<double?>? goalkeeping,
   }) {
     return PlayersCompanion(
       id: id ?? this.id,
@@ -1708,6 +2082,14 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       pa: pa ?? this.pa,
       reputation: reputation ?? this.reputation,
       marketValue: marketValue ?? this.marketValue,
+      uid: uid ?? this.uid,
+      nationalityId: nationalityId ?? this.nationalityId,
+      nationality: nationality ?? this.nationality,
+      positionsDesc: positionsDesc ?? this.positionsDesc,
+      attack: attack ?? this.attack,
+      defense: defense ?? this.defense,
+      physical: physical ?? this.physical,
+      goalkeeping: goalkeeping ?? this.goalkeeping,
     );
   }
 
@@ -1744,6 +2126,30 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     if (marketValue.present) {
       map['market_value'] = Variable<int>(marketValue.value);
     }
+    if (uid.present) {
+      map['uid'] = Variable<int>(uid.value);
+    }
+    if (nationalityId.present) {
+      map['nationality_id'] = Variable<int>(nationalityId.value);
+    }
+    if (nationality.present) {
+      map['nationality'] = Variable<String>(nationality.value);
+    }
+    if (positionsDesc.present) {
+      map['positions_desc'] = Variable<String>(positionsDesc.value);
+    }
+    if (attack.present) {
+      map['attack'] = Variable<double>(attack.value);
+    }
+    if (defense.present) {
+      map['defense'] = Variable<double>(defense.value);
+    }
+    if (physical.present) {
+      map['physical'] = Variable<double>(physical.value);
+    }
+    if (goalkeeping.present) {
+      map['goalkeeping'] = Variable<double>(goalkeeping.value);
+    }
     return map;
   }
 
@@ -1759,7 +2165,1151 @@ class PlayersCompanion extends UpdateCompanion<Player> {
           ..write('ca: $ca, ')
           ..write('pa: $pa, ')
           ..write('reputation: $reputation, ')
-          ..write('marketValue: $marketValue')
+          ..write('marketValue: $marketValue, ')
+          ..write('uid: $uid, ')
+          ..write('nationalityId: $nationalityId, ')
+          ..write('nationality: $nationality, ')
+          ..write('positionsDesc: $positionsDesc, ')
+          ..write('attack: $attack, ')
+          ..write('defense: $defense, ')
+          ..write('physical: $physical, ')
+          ..write('goalkeeping: $goalkeeping')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlayerFacesTable extends PlayerFaces
+    with TableInfo<$PlayerFacesTable, PlayerFace> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlayerFacesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _playerIdMeta = const VerificationMeta(
+    'playerId',
+  );
+  @override
+  late final GeneratedColumn<int> playerId = GeneratedColumn<int>(
+    'player_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES players (id)',
+    ),
+  );
+  static const VerificationMeta _skinToneMeta = const VerificationMeta(
+    'skinTone',
+  );
+  @override
+  late final GeneratedColumn<String> skinTone = GeneratedColumn<String>(
+    'skin_tone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _faceTypeMeta = const VerificationMeta(
+    'faceType',
+  );
+  @override
+  late final GeneratedColumn<String> faceType = GeneratedColumn<String>(
+    'face_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chinTypeMeta = const VerificationMeta(
+    'chinType',
+  );
+  @override
+  late final GeneratedColumn<String> chinType = GeneratedColumn<String>(
+    'chin_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _faceBuildMeta = const VerificationMeta(
+    'faceBuild',
+  );
+  @override
+  late final GeneratedColumn<String> faceBuild = GeneratedColumn<String>(
+    'face_build',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eyeShapeMeta = const VerificationMeta(
+    'eyeShape',
+  );
+  @override
+  late final GeneratedColumn<String> eyeShape = GeneratedColumn<String>(
+    'eye_shape',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eyeSpacingMeta = const VerificationMeta(
+    'eyeSpacing',
+  );
+  @override
+  late final GeneratedColumn<String> eyeSpacing = GeneratedColumn<String>(
+    'eye_spacing',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eyebrowTypeMeta = const VerificationMeta(
+    'eyebrowType',
+  );
+  @override
+  late final GeneratedColumn<String> eyebrowType = GeneratedColumn<String>(
+    'eyebrow_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noseTypeMeta = const VerificationMeta(
+    'noseType',
+  );
+  @override
+  late final GeneratedColumn<String> noseType = GeneratedColumn<String>(
+    'nose_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mouthTypeMeta = const VerificationMeta(
+    'mouthType',
+  );
+  @override
+  late final GeneratedColumn<String> mouthType = GeneratedColumn<String>(
+    'mouth_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _earTypeMeta = const VerificationMeta(
+    'earType',
+  );
+  @override
+  late final GeneratedColumn<String> earType = GeneratedColumn<String>(
+    'ear_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hairStyleMeta = const VerificationMeta(
+    'hairStyle',
+  );
+  @override
+  late final GeneratedColumn<String> hairStyle = GeneratedColumn<String>(
+    'hair_style',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hairColorMeta = const VerificationMeta(
+    'hairColor',
+  );
+  @override
+  late final GeneratedColumn<String> hairColor = GeneratedColumn<String>(
+    'hair_color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _beardTypeMeta = const VerificationMeta(
+    'beardType',
+  );
+  @override
+  late final GeneratedColumn<String> beardType = GeneratedColumn<String>(
+    'beard_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _beardColorMeta = const VerificationMeta(
+    'beardColor',
+  );
+  @override
+  late final GeneratedColumn<String> beardColor = GeneratedColumn<String>(
+    'beard_color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyBuildMeta = const VerificationMeta(
+    'bodyBuild',
+  );
+  @override
+  late final GeneratedColumn<String> bodyBuild = GeneratedColumn<String>(
+    'body_build',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _frecklesMeta = const VerificationMeta(
+    'freckles',
+  );
+  @override
+  late final GeneratedColumn<String> freckles = GeneratedColumn<String>(
+    'freckles',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eyeColorMeta = const VerificationMeta(
+    'eyeColor',
+  );
+  @override
+  late final GeneratedColumn<String> eyeColor = GeneratedColumn<String>(
+    'eye_color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _moleMeta = const VerificationMeta('mole');
+  @override
+  late final GeneratedColumn<String> mole = GeneratedColumn<String>(
+    'mole',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scarMeta = const VerificationMeta('scar');
+  @override
+  late final GeneratedColumn<String> scar = GeneratedColumn<String>(
+    'scar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    playerId,
+    skinTone,
+    faceType,
+    chinType,
+    faceBuild,
+    eyeShape,
+    eyeSpacing,
+    eyebrowType,
+    noseType,
+    mouthType,
+    earType,
+    hairStyle,
+    hairColor,
+    beardType,
+    beardColor,
+    bodyBuild,
+    freckles,
+    eyeColor,
+    mole,
+    scar,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'player_faces';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlayerFace> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('player_id')) {
+      context.handle(
+        _playerIdMeta,
+        playerId.isAcceptableOrUnknown(data['player_id']!, _playerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_playerIdMeta);
+    }
+    if (data.containsKey('skin_tone')) {
+      context.handle(
+        _skinToneMeta,
+        skinTone.isAcceptableOrUnknown(data['skin_tone']!, _skinToneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_skinToneMeta);
+    }
+    if (data.containsKey('face_type')) {
+      context.handle(
+        _faceTypeMeta,
+        faceType.isAcceptableOrUnknown(data['face_type']!, _faceTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_faceTypeMeta);
+    }
+    if (data.containsKey('chin_type')) {
+      context.handle(
+        _chinTypeMeta,
+        chinType.isAcceptableOrUnknown(data['chin_type']!, _chinTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chinTypeMeta);
+    }
+    if (data.containsKey('face_build')) {
+      context.handle(
+        _faceBuildMeta,
+        faceBuild.isAcceptableOrUnknown(data['face_build']!, _faceBuildMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_faceBuildMeta);
+    }
+    if (data.containsKey('eye_shape')) {
+      context.handle(
+        _eyeShapeMeta,
+        eyeShape.isAcceptableOrUnknown(data['eye_shape']!, _eyeShapeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eyeShapeMeta);
+    }
+    if (data.containsKey('eye_spacing')) {
+      context.handle(
+        _eyeSpacingMeta,
+        eyeSpacing.isAcceptableOrUnknown(data['eye_spacing']!, _eyeSpacingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eyeSpacingMeta);
+    }
+    if (data.containsKey('eyebrow_type')) {
+      context.handle(
+        _eyebrowTypeMeta,
+        eyebrowType.isAcceptableOrUnknown(
+          data['eyebrow_type']!,
+          _eyebrowTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_eyebrowTypeMeta);
+    }
+    if (data.containsKey('nose_type')) {
+      context.handle(
+        _noseTypeMeta,
+        noseType.isAcceptableOrUnknown(data['nose_type']!, _noseTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noseTypeMeta);
+    }
+    if (data.containsKey('mouth_type')) {
+      context.handle(
+        _mouthTypeMeta,
+        mouthType.isAcceptableOrUnknown(data['mouth_type']!, _mouthTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mouthTypeMeta);
+    }
+    if (data.containsKey('ear_type')) {
+      context.handle(
+        _earTypeMeta,
+        earType.isAcceptableOrUnknown(data['ear_type']!, _earTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_earTypeMeta);
+    }
+    if (data.containsKey('hair_style')) {
+      context.handle(
+        _hairStyleMeta,
+        hairStyle.isAcceptableOrUnknown(data['hair_style']!, _hairStyleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hairStyleMeta);
+    }
+    if (data.containsKey('hair_color')) {
+      context.handle(
+        _hairColorMeta,
+        hairColor.isAcceptableOrUnknown(data['hair_color']!, _hairColorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hairColorMeta);
+    }
+    if (data.containsKey('beard_type')) {
+      context.handle(
+        _beardTypeMeta,
+        beardType.isAcceptableOrUnknown(data['beard_type']!, _beardTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_beardTypeMeta);
+    }
+    if (data.containsKey('beard_color')) {
+      context.handle(
+        _beardColorMeta,
+        beardColor.isAcceptableOrUnknown(data['beard_color']!, _beardColorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_beardColorMeta);
+    }
+    if (data.containsKey('body_build')) {
+      context.handle(
+        _bodyBuildMeta,
+        bodyBuild.isAcceptableOrUnknown(data['body_build']!, _bodyBuildMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyBuildMeta);
+    }
+    if (data.containsKey('freckles')) {
+      context.handle(
+        _frecklesMeta,
+        freckles.isAcceptableOrUnknown(data['freckles']!, _frecklesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_frecklesMeta);
+    }
+    if (data.containsKey('eye_color')) {
+      context.handle(
+        _eyeColorMeta,
+        eyeColor.isAcceptableOrUnknown(data['eye_color']!, _eyeColorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eyeColorMeta);
+    }
+    if (data.containsKey('mole')) {
+      context.handle(
+        _moleMeta,
+        mole.isAcceptableOrUnknown(data['mole']!, _moleMeta),
+      );
+    }
+    if (data.containsKey('scar')) {
+      context.handle(
+        _scarMeta,
+        scar.isAcceptableOrUnknown(data['scar']!, _scarMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {playerId},
+  ];
+  @override
+  PlayerFace map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlayerFace(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      playerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}player_id'],
+      )!,
+      skinTone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skin_tone'],
+      )!,
+      faceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}face_type'],
+      )!,
+      chinType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chin_type'],
+      )!,
+      faceBuild: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}face_build'],
+      )!,
+      eyeShape: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eye_shape'],
+      )!,
+      eyeSpacing: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eye_spacing'],
+      )!,
+      eyebrowType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eyebrow_type'],
+      )!,
+      noseType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nose_type'],
+      )!,
+      mouthType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mouth_type'],
+      )!,
+      earType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ear_type'],
+      )!,
+      hairStyle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hair_style'],
+      )!,
+      hairColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hair_color'],
+      )!,
+      beardType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}beard_type'],
+      )!,
+      beardColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}beard_color'],
+      )!,
+      bodyBuild: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body_build'],
+      )!,
+      freckles: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}freckles'],
+      )!,
+      eyeColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eye_color'],
+      )!,
+      mole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mole'],
+      ),
+      scar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scar'],
+      ),
+    );
+  }
+
+  @override
+  $PlayerFacesTable createAlias(String alias) {
+    return $PlayerFacesTable(attachedDatabase, alias);
+  }
+}
+
+class PlayerFace extends DataClass implements Insertable<PlayerFace> {
+  final int id;
+  final int playerId;
+  final String skinTone;
+  final String faceType;
+  final String chinType;
+  final String faceBuild;
+  final String eyeShape;
+  final String eyeSpacing;
+  final String eyebrowType;
+  final String noseType;
+  final String mouthType;
+  final String earType;
+  final String hairStyle;
+  final String hairColor;
+  final String beardType;
+  final String beardColor;
+  final String bodyBuild;
+  final String freckles;
+  final String eyeColor;
+  final String? mole;
+  final String? scar;
+  const PlayerFace({
+    required this.id,
+    required this.playerId,
+    required this.skinTone,
+    required this.faceType,
+    required this.chinType,
+    required this.faceBuild,
+    required this.eyeShape,
+    required this.eyeSpacing,
+    required this.eyebrowType,
+    required this.noseType,
+    required this.mouthType,
+    required this.earType,
+    required this.hairStyle,
+    required this.hairColor,
+    required this.beardType,
+    required this.beardColor,
+    required this.bodyBuild,
+    required this.freckles,
+    required this.eyeColor,
+    this.mole,
+    this.scar,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['player_id'] = Variable<int>(playerId);
+    map['skin_tone'] = Variable<String>(skinTone);
+    map['face_type'] = Variable<String>(faceType);
+    map['chin_type'] = Variable<String>(chinType);
+    map['face_build'] = Variable<String>(faceBuild);
+    map['eye_shape'] = Variable<String>(eyeShape);
+    map['eye_spacing'] = Variable<String>(eyeSpacing);
+    map['eyebrow_type'] = Variable<String>(eyebrowType);
+    map['nose_type'] = Variable<String>(noseType);
+    map['mouth_type'] = Variable<String>(mouthType);
+    map['ear_type'] = Variable<String>(earType);
+    map['hair_style'] = Variable<String>(hairStyle);
+    map['hair_color'] = Variable<String>(hairColor);
+    map['beard_type'] = Variable<String>(beardType);
+    map['beard_color'] = Variable<String>(beardColor);
+    map['body_build'] = Variable<String>(bodyBuild);
+    map['freckles'] = Variable<String>(freckles);
+    map['eye_color'] = Variable<String>(eyeColor);
+    if (!nullToAbsent || mole != null) {
+      map['mole'] = Variable<String>(mole);
+    }
+    if (!nullToAbsent || scar != null) {
+      map['scar'] = Variable<String>(scar);
+    }
+    return map;
+  }
+
+  PlayerFacesCompanion toCompanion(bool nullToAbsent) {
+    return PlayerFacesCompanion(
+      id: Value(id),
+      playerId: Value(playerId),
+      skinTone: Value(skinTone),
+      faceType: Value(faceType),
+      chinType: Value(chinType),
+      faceBuild: Value(faceBuild),
+      eyeShape: Value(eyeShape),
+      eyeSpacing: Value(eyeSpacing),
+      eyebrowType: Value(eyebrowType),
+      noseType: Value(noseType),
+      mouthType: Value(mouthType),
+      earType: Value(earType),
+      hairStyle: Value(hairStyle),
+      hairColor: Value(hairColor),
+      beardType: Value(beardType),
+      beardColor: Value(beardColor),
+      bodyBuild: Value(bodyBuild),
+      freckles: Value(freckles),
+      eyeColor: Value(eyeColor),
+      mole: mole == null && nullToAbsent ? const Value.absent() : Value(mole),
+      scar: scar == null && nullToAbsent ? const Value.absent() : Value(scar),
+    );
+  }
+
+  factory PlayerFace.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlayerFace(
+      id: serializer.fromJson<int>(json['id']),
+      playerId: serializer.fromJson<int>(json['playerId']),
+      skinTone: serializer.fromJson<String>(json['skinTone']),
+      faceType: serializer.fromJson<String>(json['faceType']),
+      chinType: serializer.fromJson<String>(json['chinType']),
+      faceBuild: serializer.fromJson<String>(json['faceBuild']),
+      eyeShape: serializer.fromJson<String>(json['eyeShape']),
+      eyeSpacing: serializer.fromJson<String>(json['eyeSpacing']),
+      eyebrowType: serializer.fromJson<String>(json['eyebrowType']),
+      noseType: serializer.fromJson<String>(json['noseType']),
+      mouthType: serializer.fromJson<String>(json['mouthType']),
+      earType: serializer.fromJson<String>(json['earType']),
+      hairStyle: serializer.fromJson<String>(json['hairStyle']),
+      hairColor: serializer.fromJson<String>(json['hairColor']),
+      beardType: serializer.fromJson<String>(json['beardType']),
+      beardColor: serializer.fromJson<String>(json['beardColor']),
+      bodyBuild: serializer.fromJson<String>(json['bodyBuild']),
+      freckles: serializer.fromJson<String>(json['freckles']),
+      eyeColor: serializer.fromJson<String>(json['eyeColor']),
+      mole: serializer.fromJson<String?>(json['mole']),
+      scar: serializer.fromJson<String?>(json['scar']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'playerId': serializer.toJson<int>(playerId),
+      'skinTone': serializer.toJson<String>(skinTone),
+      'faceType': serializer.toJson<String>(faceType),
+      'chinType': serializer.toJson<String>(chinType),
+      'faceBuild': serializer.toJson<String>(faceBuild),
+      'eyeShape': serializer.toJson<String>(eyeShape),
+      'eyeSpacing': serializer.toJson<String>(eyeSpacing),
+      'eyebrowType': serializer.toJson<String>(eyebrowType),
+      'noseType': serializer.toJson<String>(noseType),
+      'mouthType': serializer.toJson<String>(mouthType),
+      'earType': serializer.toJson<String>(earType),
+      'hairStyle': serializer.toJson<String>(hairStyle),
+      'hairColor': serializer.toJson<String>(hairColor),
+      'beardType': serializer.toJson<String>(beardType),
+      'beardColor': serializer.toJson<String>(beardColor),
+      'bodyBuild': serializer.toJson<String>(bodyBuild),
+      'freckles': serializer.toJson<String>(freckles),
+      'eyeColor': serializer.toJson<String>(eyeColor),
+      'mole': serializer.toJson<String?>(mole),
+      'scar': serializer.toJson<String?>(scar),
+    };
+  }
+
+  PlayerFace copyWith({
+    int? id,
+    int? playerId,
+    String? skinTone,
+    String? faceType,
+    String? chinType,
+    String? faceBuild,
+    String? eyeShape,
+    String? eyeSpacing,
+    String? eyebrowType,
+    String? noseType,
+    String? mouthType,
+    String? earType,
+    String? hairStyle,
+    String? hairColor,
+    String? beardType,
+    String? beardColor,
+    String? bodyBuild,
+    String? freckles,
+    String? eyeColor,
+    Value<String?> mole = const Value.absent(),
+    Value<String?> scar = const Value.absent(),
+  }) => PlayerFace(
+    id: id ?? this.id,
+    playerId: playerId ?? this.playerId,
+    skinTone: skinTone ?? this.skinTone,
+    faceType: faceType ?? this.faceType,
+    chinType: chinType ?? this.chinType,
+    faceBuild: faceBuild ?? this.faceBuild,
+    eyeShape: eyeShape ?? this.eyeShape,
+    eyeSpacing: eyeSpacing ?? this.eyeSpacing,
+    eyebrowType: eyebrowType ?? this.eyebrowType,
+    noseType: noseType ?? this.noseType,
+    mouthType: mouthType ?? this.mouthType,
+    earType: earType ?? this.earType,
+    hairStyle: hairStyle ?? this.hairStyle,
+    hairColor: hairColor ?? this.hairColor,
+    beardType: beardType ?? this.beardType,
+    beardColor: beardColor ?? this.beardColor,
+    bodyBuild: bodyBuild ?? this.bodyBuild,
+    freckles: freckles ?? this.freckles,
+    eyeColor: eyeColor ?? this.eyeColor,
+    mole: mole.present ? mole.value : this.mole,
+    scar: scar.present ? scar.value : this.scar,
+  );
+  PlayerFace copyWithCompanion(PlayerFacesCompanion data) {
+    return PlayerFace(
+      id: data.id.present ? data.id.value : this.id,
+      playerId: data.playerId.present ? data.playerId.value : this.playerId,
+      skinTone: data.skinTone.present ? data.skinTone.value : this.skinTone,
+      faceType: data.faceType.present ? data.faceType.value : this.faceType,
+      chinType: data.chinType.present ? data.chinType.value : this.chinType,
+      faceBuild: data.faceBuild.present ? data.faceBuild.value : this.faceBuild,
+      eyeShape: data.eyeShape.present ? data.eyeShape.value : this.eyeShape,
+      eyeSpacing: data.eyeSpacing.present
+          ? data.eyeSpacing.value
+          : this.eyeSpacing,
+      eyebrowType: data.eyebrowType.present
+          ? data.eyebrowType.value
+          : this.eyebrowType,
+      noseType: data.noseType.present ? data.noseType.value : this.noseType,
+      mouthType: data.mouthType.present ? data.mouthType.value : this.mouthType,
+      earType: data.earType.present ? data.earType.value : this.earType,
+      hairStyle: data.hairStyle.present ? data.hairStyle.value : this.hairStyle,
+      hairColor: data.hairColor.present ? data.hairColor.value : this.hairColor,
+      beardType: data.beardType.present ? data.beardType.value : this.beardType,
+      beardColor: data.beardColor.present
+          ? data.beardColor.value
+          : this.beardColor,
+      bodyBuild: data.bodyBuild.present ? data.bodyBuild.value : this.bodyBuild,
+      freckles: data.freckles.present ? data.freckles.value : this.freckles,
+      eyeColor: data.eyeColor.present ? data.eyeColor.value : this.eyeColor,
+      mole: data.mole.present ? data.mole.value : this.mole,
+      scar: data.scar.present ? data.scar.value : this.scar,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlayerFace(')
+          ..write('id: $id, ')
+          ..write('playerId: $playerId, ')
+          ..write('skinTone: $skinTone, ')
+          ..write('faceType: $faceType, ')
+          ..write('chinType: $chinType, ')
+          ..write('faceBuild: $faceBuild, ')
+          ..write('eyeShape: $eyeShape, ')
+          ..write('eyeSpacing: $eyeSpacing, ')
+          ..write('eyebrowType: $eyebrowType, ')
+          ..write('noseType: $noseType, ')
+          ..write('mouthType: $mouthType, ')
+          ..write('earType: $earType, ')
+          ..write('hairStyle: $hairStyle, ')
+          ..write('hairColor: $hairColor, ')
+          ..write('beardType: $beardType, ')
+          ..write('beardColor: $beardColor, ')
+          ..write('bodyBuild: $bodyBuild, ')
+          ..write('freckles: $freckles, ')
+          ..write('eyeColor: $eyeColor, ')
+          ..write('mole: $mole, ')
+          ..write('scar: $scar')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    playerId,
+    skinTone,
+    faceType,
+    chinType,
+    faceBuild,
+    eyeShape,
+    eyeSpacing,
+    eyebrowType,
+    noseType,
+    mouthType,
+    earType,
+    hairStyle,
+    hairColor,
+    beardType,
+    beardColor,
+    bodyBuild,
+    freckles,
+    eyeColor,
+    mole,
+    scar,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlayerFace &&
+          other.id == this.id &&
+          other.playerId == this.playerId &&
+          other.skinTone == this.skinTone &&
+          other.faceType == this.faceType &&
+          other.chinType == this.chinType &&
+          other.faceBuild == this.faceBuild &&
+          other.eyeShape == this.eyeShape &&
+          other.eyeSpacing == this.eyeSpacing &&
+          other.eyebrowType == this.eyebrowType &&
+          other.noseType == this.noseType &&
+          other.mouthType == this.mouthType &&
+          other.earType == this.earType &&
+          other.hairStyle == this.hairStyle &&
+          other.hairColor == this.hairColor &&
+          other.beardType == this.beardType &&
+          other.beardColor == this.beardColor &&
+          other.bodyBuild == this.bodyBuild &&
+          other.freckles == this.freckles &&
+          other.eyeColor == this.eyeColor &&
+          other.mole == this.mole &&
+          other.scar == this.scar);
+}
+
+class PlayerFacesCompanion extends UpdateCompanion<PlayerFace> {
+  final Value<int> id;
+  final Value<int> playerId;
+  final Value<String> skinTone;
+  final Value<String> faceType;
+  final Value<String> chinType;
+  final Value<String> faceBuild;
+  final Value<String> eyeShape;
+  final Value<String> eyeSpacing;
+  final Value<String> eyebrowType;
+  final Value<String> noseType;
+  final Value<String> mouthType;
+  final Value<String> earType;
+  final Value<String> hairStyle;
+  final Value<String> hairColor;
+  final Value<String> beardType;
+  final Value<String> beardColor;
+  final Value<String> bodyBuild;
+  final Value<String> freckles;
+  final Value<String> eyeColor;
+  final Value<String?> mole;
+  final Value<String?> scar;
+  const PlayerFacesCompanion({
+    this.id = const Value.absent(),
+    this.playerId = const Value.absent(),
+    this.skinTone = const Value.absent(),
+    this.faceType = const Value.absent(),
+    this.chinType = const Value.absent(),
+    this.faceBuild = const Value.absent(),
+    this.eyeShape = const Value.absent(),
+    this.eyeSpacing = const Value.absent(),
+    this.eyebrowType = const Value.absent(),
+    this.noseType = const Value.absent(),
+    this.mouthType = const Value.absent(),
+    this.earType = const Value.absent(),
+    this.hairStyle = const Value.absent(),
+    this.hairColor = const Value.absent(),
+    this.beardType = const Value.absent(),
+    this.beardColor = const Value.absent(),
+    this.bodyBuild = const Value.absent(),
+    this.freckles = const Value.absent(),
+    this.eyeColor = const Value.absent(),
+    this.mole = const Value.absent(),
+    this.scar = const Value.absent(),
+  });
+  PlayerFacesCompanion.insert({
+    this.id = const Value.absent(),
+    required int playerId,
+    required String skinTone,
+    required String faceType,
+    required String chinType,
+    required String faceBuild,
+    required String eyeShape,
+    required String eyeSpacing,
+    required String eyebrowType,
+    required String noseType,
+    required String mouthType,
+    required String earType,
+    required String hairStyle,
+    required String hairColor,
+    required String beardType,
+    required String beardColor,
+    required String bodyBuild,
+    required String freckles,
+    required String eyeColor,
+    this.mole = const Value.absent(),
+    this.scar = const Value.absent(),
+  }) : playerId = Value(playerId),
+       skinTone = Value(skinTone),
+       faceType = Value(faceType),
+       chinType = Value(chinType),
+       faceBuild = Value(faceBuild),
+       eyeShape = Value(eyeShape),
+       eyeSpacing = Value(eyeSpacing),
+       eyebrowType = Value(eyebrowType),
+       noseType = Value(noseType),
+       mouthType = Value(mouthType),
+       earType = Value(earType),
+       hairStyle = Value(hairStyle),
+       hairColor = Value(hairColor),
+       beardType = Value(beardType),
+       beardColor = Value(beardColor),
+       bodyBuild = Value(bodyBuild),
+       freckles = Value(freckles),
+       eyeColor = Value(eyeColor);
+  static Insertable<PlayerFace> custom({
+    Expression<int>? id,
+    Expression<int>? playerId,
+    Expression<String>? skinTone,
+    Expression<String>? faceType,
+    Expression<String>? chinType,
+    Expression<String>? faceBuild,
+    Expression<String>? eyeShape,
+    Expression<String>? eyeSpacing,
+    Expression<String>? eyebrowType,
+    Expression<String>? noseType,
+    Expression<String>? mouthType,
+    Expression<String>? earType,
+    Expression<String>? hairStyle,
+    Expression<String>? hairColor,
+    Expression<String>? beardType,
+    Expression<String>? beardColor,
+    Expression<String>? bodyBuild,
+    Expression<String>? freckles,
+    Expression<String>? eyeColor,
+    Expression<String>? mole,
+    Expression<String>? scar,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (playerId != null) 'player_id': playerId,
+      if (skinTone != null) 'skin_tone': skinTone,
+      if (faceType != null) 'face_type': faceType,
+      if (chinType != null) 'chin_type': chinType,
+      if (faceBuild != null) 'face_build': faceBuild,
+      if (eyeShape != null) 'eye_shape': eyeShape,
+      if (eyeSpacing != null) 'eye_spacing': eyeSpacing,
+      if (eyebrowType != null) 'eyebrow_type': eyebrowType,
+      if (noseType != null) 'nose_type': noseType,
+      if (mouthType != null) 'mouth_type': mouthType,
+      if (earType != null) 'ear_type': earType,
+      if (hairStyle != null) 'hair_style': hairStyle,
+      if (hairColor != null) 'hair_color': hairColor,
+      if (beardType != null) 'beard_type': beardType,
+      if (beardColor != null) 'beard_color': beardColor,
+      if (bodyBuild != null) 'body_build': bodyBuild,
+      if (freckles != null) 'freckles': freckles,
+      if (eyeColor != null) 'eye_color': eyeColor,
+      if (mole != null) 'mole': mole,
+      if (scar != null) 'scar': scar,
+    });
+  }
+
+  PlayerFacesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? playerId,
+    Value<String>? skinTone,
+    Value<String>? faceType,
+    Value<String>? chinType,
+    Value<String>? faceBuild,
+    Value<String>? eyeShape,
+    Value<String>? eyeSpacing,
+    Value<String>? eyebrowType,
+    Value<String>? noseType,
+    Value<String>? mouthType,
+    Value<String>? earType,
+    Value<String>? hairStyle,
+    Value<String>? hairColor,
+    Value<String>? beardType,
+    Value<String>? beardColor,
+    Value<String>? bodyBuild,
+    Value<String>? freckles,
+    Value<String>? eyeColor,
+    Value<String?>? mole,
+    Value<String?>? scar,
+  }) {
+    return PlayerFacesCompanion(
+      id: id ?? this.id,
+      playerId: playerId ?? this.playerId,
+      skinTone: skinTone ?? this.skinTone,
+      faceType: faceType ?? this.faceType,
+      chinType: chinType ?? this.chinType,
+      faceBuild: faceBuild ?? this.faceBuild,
+      eyeShape: eyeShape ?? this.eyeShape,
+      eyeSpacing: eyeSpacing ?? this.eyeSpacing,
+      eyebrowType: eyebrowType ?? this.eyebrowType,
+      noseType: noseType ?? this.noseType,
+      mouthType: mouthType ?? this.mouthType,
+      earType: earType ?? this.earType,
+      hairStyle: hairStyle ?? this.hairStyle,
+      hairColor: hairColor ?? this.hairColor,
+      beardType: beardType ?? this.beardType,
+      beardColor: beardColor ?? this.beardColor,
+      bodyBuild: bodyBuild ?? this.bodyBuild,
+      freckles: freckles ?? this.freckles,
+      eyeColor: eyeColor ?? this.eyeColor,
+      mole: mole ?? this.mole,
+      scar: scar ?? this.scar,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (playerId.present) {
+      map['player_id'] = Variable<int>(playerId.value);
+    }
+    if (skinTone.present) {
+      map['skin_tone'] = Variable<String>(skinTone.value);
+    }
+    if (faceType.present) {
+      map['face_type'] = Variable<String>(faceType.value);
+    }
+    if (chinType.present) {
+      map['chin_type'] = Variable<String>(chinType.value);
+    }
+    if (faceBuild.present) {
+      map['face_build'] = Variable<String>(faceBuild.value);
+    }
+    if (eyeShape.present) {
+      map['eye_shape'] = Variable<String>(eyeShape.value);
+    }
+    if (eyeSpacing.present) {
+      map['eye_spacing'] = Variable<String>(eyeSpacing.value);
+    }
+    if (eyebrowType.present) {
+      map['eyebrow_type'] = Variable<String>(eyebrowType.value);
+    }
+    if (noseType.present) {
+      map['nose_type'] = Variable<String>(noseType.value);
+    }
+    if (mouthType.present) {
+      map['mouth_type'] = Variable<String>(mouthType.value);
+    }
+    if (earType.present) {
+      map['ear_type'] = Variable<String>(earType.value);
+    }
+    if (hairStyle.present) {
+      map['hair_style'] = Variable<String>(hairStyle.value);
+    }
+    if (hairColor.present) {
+      map['hair_color'] = Variable<String>(hairColor.value);
+    }
+    if (beardType.present) {
+      map['beard_type'] = Variable<String>(beardType.value);
+    }
+    if (beardColor.present) {
+      map['beard_color'] = Variable<String>(beardColor.value);
+    }
+    if (bodyBuild.present) {
+      map['body_build'] = Variable<String>(bodyBuild.value);
+    }
+    if (freckles.present) {
+      map['freckles'] = Variable<String>(freckles.value);
+    }
+    if (eyeColor.present) {
+      map['eye_color'] = Variable<String>(eyeColor.value);
+    }
+    if (mole.present) {
+      map['mole'] = Variable<String>(mole.value);
+    }
+    if (scar.present) {
+      map['scar'] = Variable<String>(scar.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlayerFacesCompanion(')
+          ..write('id: $id, ')
+          ..write('playerId: $playerId, ')
+          ..write('skinTone: $skinTone, ')
+          ..write('faceType: $faceType, ')
+          ..write('chinType: $chinType, ')
+          ..write('faceBuild: $faceBuild, ')
+          ..write('eyeShape: $eyeShape, ')
+          ..write('eyeSpacing: $eyeSpacing, ')
+          ..write('eyebrowType: $eyebrowType, ')
+          ..write('noseType: $noseType, ')
+          ..write('mouthType: $mouthType, ')
+          ..write('earType: $earType, ')
+          ..write('hairStyle: $hairStyle, ')
+          ..write('hairColor: $hairColor, ')
+          ..write('beardType: $beardType, ')
+          ..write('beardColor: $beardColor, ')
+          ..write('bodyBuild: $bodyBuild, ')
+          ..write('freckles: $freckles, ')
+          ..write('eyeColor: $eyeColor, ')
+          ..write('mole: $mole, ')
+          ..write('scar: $scar')
           ..write(')'))
         .toString();
   }
@@ -7677,6 +9227,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ClubsTable clubs = $ClubsTable(this);
   late final $AgentsTable agents = $AgentsTable(this);
   late final $PlayersTable players = $PlayersTable(this);
+  late final $PlayerFacesTable playerFaces = $PlayerFacesTable(this);
   late final $AgentContractsTable agentContracts = $AgentContractsTable(this);
   late final $ClubContractsTable clubContracts = $ClubContractsTable(this);
   late final $AgentStaffsTable agentStaffs = $AgentStaffsTable(this);
@@ -7699,6 +9250,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     clubs,
     agents,
     players,
+    playerFaces,
     agentContracts,
     clubContracts,
     agentStaffs,
@@ -9041,6 +10593,14 @@ typedef $$PlayersTableCreateCompanionBuilder =
       required int pa,
       required int reputation,
       required int marketValue,
+      Value<int?> uid,
+      Value<int?> nationalityId,
+      Value<String?> nationality,
+      Value<String?> positionsDesc,
+      Value<double?> attack,
+      Value<double?> defense,
+      Value<double?> physical,
+      Value<double?> goalkeeping,
     });
 typedef $$PlayersTableUpdateCompanionBuilder =
     PlayersCompanion Function({
@@ -9054,6 +10614,14 @@ typedef $$PlayersTableUpdateCompanionBuilder =
       Value<int> pa,
       Value<int> reputation,
       Value<int> marketValue,
+      Value<int?> uid,
+      Value<int?> nationalityId,
+      Value<String?> nationality,
+      Value<String?> positionsDesc,
+      Value<double?> attack,
+      Value<double?> defense,
+      Value<double?> physical,
+      Value<double?> goalkeeping,
     });
 
 final class $$PlayersTableReferences
@@ -9093,6 +10661,24 @@ final class $$PlayersTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$PlayerFacesTable, List<PlayerFace>>
+  _playerFacesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.playerFaces,
+    aliasName: $_aliasNameGenerator(db.players.id, db.playerFaces.playerId),
+  );
+
+  $$PlayerFacesTableProcessedTableManager get playerFacesRefs {
+    final manager = $$PlayerFacesTableTableManager(
+      $_db,
+      $_db.playerFaces,
+    ).filter((f) => f.playerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_playerFacesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 
@@ -9303,6 +10889,46 @@ class $$PlayersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get nationalityId => $composableBuilder(
+    column: $table.nationalityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nationality => $composableBuilder(
+    column: $table.nationality,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get positionsDesc => $composableBuilder(
+    column: $table.positionsDesc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get attack => $composableBuilder(
+    column: $table.attack,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get defense => $composableBuilder(
+    column: $table.defense,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get physical => $composableBuilder(
+    column: $table.physical,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get goalkeeping => $composableBuilder(
+    column: $table.goalkeeping,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ClubsTableFilterComposer get clubId {
     final $$ClubsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -9347,6 +10973,31 @@ class $$PlayersTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> playerFacesRefs(
+    Expression<bool> Function($$PlayerFacesTableFilterComposer f) f,
+  ) {
+    final $$PlayerFacesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.playerFaces,
+      getReferencedColumn: (t) => t.playerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlayerFacesTableFilterComposer(
+            $db: $db,
+            $table: $db.playerFaces,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> agentContractsRefs(
@@ -9600,6 +11251,46 @@ class $$PlayersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get nationalityId => $composableBuilder(
+    column: $table.nationalityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nationality => $composableBuilder(
+    column: $table.nationality,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get positionsDesc => $composableBuilder(
+    column: $table.positionsDesc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get attack => $composableBuilder(
+    column: $table.attack,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get defense => $composableBuilder(
+    column: $table.defense,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get physical => $composableBuilder(
+    column: $table.physical,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get goalkeeping => $composableBuilder(
+    column: $table.goalkeeping,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ClubsTableOrderingComposer get clubId {
     final $$ClubsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9684,6 +11375,38 @@ class $$PlayersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
+
+  GeneratedColumn<int> get nationalityId => $composableBuilder(
+    column: $table.nationalityId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nationality => $composableBuilder(
+    column: $table.nationality,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get positionsDesc => $composableBuilder(
+    column: $table.positionsDesc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get attack =>
+      $composableBuilder(column: $table.attack, builder: (column) => column);
+
+  GeneratedColumn<double> get defense =>
+      $composableBuilder(column: $table.defense, builder: (column) => column);
+
+  GeneratedColumn<double> get physical =>
+      $composableBuilder(column: $table.physical, builder: (column) => column);
+
+  GeneratedColumn<double> get goalkeeping => $composableBuilder(
+    column: $table.goalkeeping,
+    builder: (column) => column,
+  );
+
   $$ClubsTableAnnotationComposer get clubId {
     final $$ClubsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -9728,6 +11451,31 @@ class $$PlayersTableAnnotationComposer
           ),
     );
     return composer;
+  }
+
+  Expression<T> playerFacesRefs<T extends Object>(
+    Expression<T> Function($$PlayerFacesTableAnnotationComposer a) f,
+  ) {
+    final $$PlayerFacesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.playerFaces,
+      getReferencedColumn: (t) => t.playerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlayerFacesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.playerFaces,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<T> agentContractsRefs<T extends Object>(
@@ -9949,6 +11697,7 @@ class $$PlayersTableTableManager
           PrefetchHooks Function({
             bool clubId,
             bool agentId,
+            bool playerFacesRefs,
             bool agentContractsRefs,
             bool clubContractsRefs,
             bool transfersRefs,
@@ -9982,6 +11731,14 @@ class $$PlayersTableTableManager
                 Value<int> pa = const Value.absent(),
                 Value<int> reputation = const Value.absent(),
                 Value<int> marketValue = const Value.absent(),
+                Value<int?> uid = const Value.absent(),
+                Value<int?> nationalityId = const Value.absent(),
+                Value<String?> nationality = const Value.absent(),
+                Value<String?> positionsDesc = const Value.absent(),
+                Value<double?> attack = const Value.absent(),
+                Value<double?> defense = const Value.absent(),
+                Value<double?> physical = const Value.absent(),
+                Value<double?> goalkeeping = const Value.absent(),
               }) => PlayersCompanion(
                 id: id,
                 name: name,
@@ -9993,6 +11750,14 @@ class $$PlayersTableTableManager
                 pa: pa,
                 reputation: reputation,
                 marketValue: marketValue,
+                uid: uid,
+                nationalityId: nationalityId,
+                nationality: nationality,
+                positionsDesc: positionsDesc,
+                attack: attack,
+                defense: defense,
+                physical: physical,
+                goalkeeping: goalkeeping,
               ),
           createCompanionCallback:
               ({
@@ -10006,6 +11771,14 @@ class $$PlayersTableTableManager
                 required int pa,
                 required int reputation,
                 required int marketValue,
+                Value<int?> uid = const Value.absent(),
+                Value<int?> nationalityId = const Value.absent(),
+                Value<String?> nationality = const Value.absent(),
+                Value<String?> positionsDesc = const Value.absent(),
+                Value<double?> attack = const Value.absent(),
+                Value<double?> defense = const Value.absent(),
+                Value<double?> physical = const Value.absent(),
+                Value<double?> goalkeeping = const Value.absent(),
               }) => PlayersCompanion.insert(
                 id: id,
                 name: name,
@@ -10017,6 +11790,14 @@ class $$PlayersTableTableManager
                 pa: pa,
                 reputation: reputation,
                 marketValue: marketValue,
+                uid: uid,
+                nationalityId: nationalityId,
+                nationality: nationality,
+                positionsDesc: positionsDesc,
+                attack: attack,
+                defense: defense,
+                physical: physical,
+                goalkeeping: goalkeeping,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -10030,6 +11811,7 @@ class $$PlayersTableTableManager
               ({
                 clubId = false,
                 agentId = false,
+                playerFacesRefs = false,
                 agentContractsRefs = false,
                 clubContractsRefs = false,
                 transfersRefs = false,
@@ -10042,6 +11824,7 @@ class $$PlayersTableTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (playerFacesRefs) db.playerFaces,
                     if (agentContractsRefs) db.agentContracts,
                     if (clubContractsRefs) db.clubContracts,
                     if (transfersRefs) db.transfers,
@@ -10098,6 +11881,27 @@ class $$PlayersTableTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (playerFacesRefs)
+                        await $_getPrefetchedData<
+                          Player,
+                          $PlayersTable,
+                          PlayerFace
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PlayersTableReferences
+                              ._playerFacesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PlayersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).playerFacesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.playerId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (agentContractsRefs)
                         await $_getPrefetchedData<
                           Player,
@@ -10289,6 +12093,7 @@ typedef $$PlayersTableProcessedTableManager =
       PrefetchHooks Function({
         bool clubId,
         bool agentId,
+        bool playerFacesRefs,
         bool agentContractsRefs,
         bool clubContractsRefs,
         bool transfersRefs,
@@ -10298,6 +12103,629 @@ typedef $$PlayersTableProcessedTableManager =
         bool currentAbilityHistoriesRefs,
         bool performancesRefs,
       })
+    >;
+typedef $$PlayerFacesTableCreateCompanionBuilder =
+    PlayerFacesCompanion Function({
+      Value<int> id,
+      required int playerId,
+      required String skinTone,
+      required String faceType,
+      required String chinType,
+      required String faceBuild,
+      required String eyeShape,
+      required String eyeSpacing,
+      required String eyebrowType,
+      required String noseType,
+      required String mouthType,
+      required String earType,
+      required String hairStyle,
+      required String hairColor,
+      required String beardType,
+      required String beardColor,
+      required String bodyBuild,
+      required String freckles,
+      required String eyeColor,
+      Value<String?> mole,
+      Value<String?> scar,
+    });
+typedef $$PlayerFacesTableUpdateCompanionBuilder =
+    PlayerFacesCompanion Function({
+      Value<int> id,
+      Value<int> playerId,
+      Value<String> skinTone,
+      Value<String> faceType,
+      Value<String> chinType,
+      Value<String> faceBuild,
+      Value<String> eyeShape,
+      Value<String> eyeSpacing,
+      Value<String> eyebrowType,
+      Value<String> noseType,
+      Value<String> mouthType,
+      Value<String> earType,
+      Value<String> hairStyle,
+      Value<String> hairColor,
+      Value<String> beardType,
+      Value<String> beardColor,
+      Value<String> bodyBuild,
+      Value<String> freckles,
+      Value<String> eyeColor,
+      Value<String?> mole,
+      Value<String?> scar,
+    });
+
+final class $$PlayerFacesTableReferences
+    extends BaseReferences<_$AppDatabase, $PlayerFacesTable, PlayerFace> {
+  $$PlayerFacesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PlayersTable _playerIdTable(_$AppDatabase db) =>
+      db.players.createAlias(
+        $_aliasNameGenerator(db.playerFaces.playerId, db.players.id),
+      );
+
+  $$PlayersTableProcessedTableManager get playerId {
+    final $_column = $_itemColumn<int>('player_id')!;
+
+    final manager = $$PlayersTableTableManager(
+      $_db,
+      $_db.players,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_playerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PlayerFacesTableFilterComposer
+    extends Composer<_$AppDatabase, $PlayerFacesTable> {
+  $$PlayerFacesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skinTone => $composableBuilder(
+    column: $table.skinTone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get faceType => $composableBuilder(
+    column: $table.faceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chinType => $composableBuilder(
+    column: $table.chinType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get faceBuild => $composableBuilder(
+    column: $table.faceBuild,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eyeShape => $composableBuilder(
+    column: $table.eyeShape,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eyeSpacing => $composableBuilder(
+    column: $table.eyeSpacing,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eyebrowType => $composableBuilder(
+    column: $table.eyebrowType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get noseType => $composableBuilder(
+    column: $table.noseType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mouthType => $composableBuilder(
+    column: $table.mouthType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get earType => $composableBuilder(
+    column: $table.earType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hairStyle => $composableBuilder(
+    column: $table.hairStyle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hairColor => $composableBuilder(
+    column: $table.hairColor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get beardType => $composableBuilder(
+    column: $table.beardType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get beardColor => $composableBuilder(
+    column: $table.beardColor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bodyBuild => $composableBuilder(
+    column: $table.bodyBuild,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get freckles => $composableBuilder(
+    column: $table.freckles,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eyeColor => $composableBuilder(
+    column: $table.eyeColor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mole => $composableBuilder(
+    column: $table.mole,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scar => $composableBuilder(
+    column: $table.scar,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PlayersTableFilterComposer get playerId {
+    final $$PlayersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.playerId,
+      referencedTable: $db.players,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlayersTableFilterComposer(
+            $db: $db,
+            $table: $db.players,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlayerFacesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlayerFacesTable> {
+  $$PlayerFacesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skinTone => $composableBuilder(
+    column: $table.skinTone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get faceType => $composableBuilder(
+    column: $table.faceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chinType => $composableBuilder(
+    column: $table.chinType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get faceBuild => $composableBuilder(
+    column: $table.faceBuild,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eyeShape => $composableBuilder(
+    column: $table.eyeShape,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eyeSpacing => $composableBuilder(
+    column: $table.eyeSpacing,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eyebrowType => $composableBuilder(
+    column: $table.eyebrowType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get noseType => $composableBuilder(
+    column: $table.noseType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mouthType => $composableBuilder(
+    column: $table.mouthType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get earType => $composableBuilder(
+    column: $table.earType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hairStyle => $composableBuilder(
+    column: $table.hairStyle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hairColor => $composableBuilder(
+    column: $table.hairColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get beardType => $composableBuilder(
+    column: $table.beardType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get beardColor => $composableBuilder(
+    column: $table.beardColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bodyBuild => $composableBuilder(
+    column: $table.bodyBuild,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get freckles => $composableBuilder(
+    column: $table.freckles,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eyeColor => $composableBuilder(
+    column: $table.eyeColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mole => $composableBuilder(
+    column: $table.mole,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scar => $composableBuilder(
+    column: $table.scar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PlayersTableOrderingComposer get playerId {
+    final $$PlayersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.playerId,
+      referencedTable: $db.players,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlayersTableOrderingComposer(
+            $db: $db,
+            $table: $db.players,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlayerFacesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlayerFacesTable> {
+  $$PlayerFacesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get skinTone =>
+      $composableBuilder(column: $table.skinTone, builder: (column) => column);
+
+  GeneratedColumn<String> get faceType =>
+      $composableBuilder(column: $table.faceType, builder: (column) => column);
+
+  GeneratedColumn<String> get chinType =>
+      $composableBuilder(column: $table.chinType, builder: (column) => column);
+
+  GeneratedColumn<String> get faceBuild =>
+      $composableBuilder(column: $table.faceBuild, builder: (column) => column);
+
+  GeneratedColumn<String> get eyeShape =>
+      $composableBuilder(column: $table.eyeShape, builder: (column) => column);
+
+  GeneratedColumn<String> get eyeSpacing => $composableBuilder(
+    column: $table.eyeSpacing,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get eyebrowType => $composableBuilder(
+    column: $table.eyebrowType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get noseType =>
+      $composableBuilder(column: $table.noseType, builder: (column) => column);
+
+  GeneratedColumn<String> get mouthType =>
+      $composableBuilder(column: $table.mouthType, builder: (column) => column);
+
+  GeneratedColumn<String> get earType =>
+      $composableBuilder(column: $table.earType, builder: (column) => column);
+
+  GeneratedColumn<String> get hairStyle =>
+      $composableBuilder(column: $table.hairStyle, builder: (column) => column);
+
+  GeneratedColumn<String> get hairColor =>
+      $composableBuilder(column: $table.hairColor, builder: (column) => column);
+
+  GeneratedColumn<String> get beardType =>
+      $composableBuilder(column: $table.beardType, builder: (column) => column);
+
+  GeneratedColumn<String> get beardColor => $composableBuilder(
+    column: $table.beardColor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bodyBuild =>
+      $composableBuilder(column: $table.bodyBuild, builder: (column) => column);
+
+  GeneratedColumn<String> get freckles =>
+      $composableBuilder(column: $table.freckles, builder: (column) => column);
+
+  GeneratedColumn<String> get eyeColor =>
+      $composableBuilder(column: $table.eyeColor, builder: (column) => column);
+
+  GeneratedColumn<String> get mole =>
+      $composableBuilder(column: $table.mole, builder: (column) => column);
+
+  GeneratedColumn<String> get scar =>
+      $composableBuilder(column: $table.scar, builder: (column) => column);
+
+  $$PlayersTableAnnotationComposer get playerId {
+    final $$PlayersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.playerId,
+      referencedTable: $db.players,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlayersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.players,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlayerFacesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlayerFacesTable,
+          PlayerFace,
+          $$PlayerFacesTableFilterComposer,
+          $$PlayerFacesTableOrderingComposer,
+          $$PlayerFacesTableAnnotationComposer,
+          $$PlayerFacesTableCreateCompanionBuilder,
+          $$PlayerFacesTableUpdateCompanionBuilder,
+          (PlayerFace, $$PlayerFacesTableReferences),
+          PlayerFace,
+          PrefetchHooks Function({bool playerId})
+        > {
+  $$PlayerFacesTableTableManager(_$AppDatabase db, $PlayerFacesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlayerFacesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlayerFacesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlayerFacesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> playerId = const Value.absent(),
+                Value<String> skinTone = const Value.absent(),
+                Value<String> faceType = const Value.absent(),
+                Value<String> chinType = const Value.absent(),
+                Value<String> faceBuild = const Value.absent(),
+                Value<String> eyeShape = const Value.absent(),
+                Value<String> eyeSpacing = const Value.absent(),
+                Value<String> eyebrowType = const Value.absent(),
+                Value<String> noseType = const Value.absent(),
+                Value<String> mouthType = const Value.absent(),
+                Value<String> earType = const Value.absent(),
+                Value<String> hairStyle = const Value.absent(),
+                Value<String> hairColor = const Value.absent(),
+                Value<String> beardType = const Value.absent(),
+                Value<String> beardColor = const Value.absent(),
+                Value<String> bodyBuild = const Value.absent(),
+                Value<String> freckles = const Value.absent(),
+                Value<String> eyeColor = const Value.absent(),
+                Value<String?> mole = const Value.absent(),
+                Value<String?> scar = const Value.absent(),
+              }) => PlayerFacesCompanion(
+                id: id,
+                playerId: playerId,
+                skinTone: skinTone,
+                faceType: faceType,
+                chinType: chinType,
+                faceBuild: faceBuild,
+                eyeShape: eyeShape,
+                eyeSpacing: eyeSpacing,
+                eyebrowType: eyebrowType,
+                noseType: noseType,
+                mouthType: mouthType,
+                earType: earType,
+                hairStyle: hairStyle,
+                hairColor: hairColor,
+                beardType: beardType,
+                beardColor: beardColor,
+                bodyBuild: bodyBuild,
+                freckles: freckles,
+                eyeColor: eyeColor,
+                mole: mole,
+                scar: scar,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int playerId,
+                required String skinTone,
+                required String faceType,
+                required String chinType,
+                required String faceBuild,
+                required String eyeShape,
+                required String eyeSpacing,
+                required String eyebrowType,
+                required String noseType,
+                required String mouthType,
+                required String earType,
+                required String hairStyle,
+                required String hairColor,
+                required String beardType,
+                required String beardColor,
+                required String bodyBuild,
+                required String freckles,
+                required String eyeColor,
+                Value<String?> mole = const Value.absent(),
+                Value<String?> scar = const Value.absent(),
+              }) => PlayerFacesCompanion.insert(
+                id: id,
+                playerId: playerId,
+                skinTone: skinTone,
+                faceType: faceType,
+                chinType: chinType,
+                faceBuild: faceBuild,
+                eyeShape: eyeShape,
+                eyeSpacing: eyeSpacing,
+                eyebrowType: eyebrowType,
+                noseType: noseType,
+                mouthType: mouthType,
+                earType: earType,
+                hairStyle: hairStyle,
+                hairColor: hairColor,
+                beardType: beardType,
+                beardColor: beardColor,
+                bodyBuild: bodyBuild,
+                freckles: freckles,
+                eyeColor: eyeColor,
+                mole: mole,
+                scar: scar,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PlayerFacesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({playerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (playerId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.playerId,
+                                referencedTable: $$PlayerFacesTableReferences
+                                    ._playerIdTable(db),
+                                referencedColumn: $$PlayerFacesTableReferences
+                                    ._playerIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PlayerFacesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlayerFacesTable,
+      PlayerFace,
+      $$PlayerFacesTableFilterComposer,
+      $$PlayerFacesTableOrderingComposer,
+      $$PlayerFacesTableAnnotationComposer,
+      $$PlayerFacesTableCreateCompanionBuilder,
+      $$PlayerFacesTableUpdateCompanionBuilder,
+      (PlayerFace, $$PlayerFacesTableReferences),
+      PlayerFace,
+      PrefetchHooks Function({bool playerId})
     >;
 typedef $$AgentContractsTableCreateCompanionBuilder =
     AgentContractsCompanion Function({
@@ -15533,6 +17961,8 @@ class $AppDatabaseManager {
       $$AgentsTableTableManager(_db, _db.agents);
   $$PlayersTableTableManager get players =>
       $$PlayersTableTableManager(_db, _db.players);
+  $$PlayerFacesTableTableManager get playerFaces =>
+      $$PlayerFacesTableTableManager(_db, _db.playerFaces);
   $$AgentContractsTableTableManager get agentContracts =>
       $$AgentContractsTableTableManager(_db, _db.agentContracts);
   $$ClubContractsTableTableManager get clubContracts =>

@@ -14,6 +14,20 @@ class Players extends Table {
   IntColumn get pa => integer()(); // Potential Ability
   IntColumn get reputation => integer()();
   IntColumn get marketValue => integer()();
-  // Using nullable references for circular dependencies might be needed, 
-  // but drift handles simple references.
+
+  // Seed/source identity and extra player data (all nullable for backwards
+  // compatibility with manually created players).
+  IntColumn get uid => integer().nullable()();
+  IntColumn get nationalityId => integer().nullable()();
+  TextColumn get nationality => text().nullable()();
+  TextColumn get positionsDesc => text().nullable()();
+  RealColumn get attack => real().nullable()();
+  RealColumn get defense => real().nullable()();
+  RealColumn get physical => real().nullable()();
+  RealColumn get goalkeeping => real().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {uid},
+  ];
 }

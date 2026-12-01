@@ -1,9 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
-import '../../../../core/database/app_database.dart' hide Player;
+import '../../../../core/database/app_database.dart' hide Player, PlayerFace;
 import '../../../../core/error/failures.dart';
 import '../../domain/repositories/player_repository.dart';
 import '../../domain/entities/player.dart';
+import '../../domain/entities/player_face.dart';
 import '../../domain/entities/player_filter.dart';
 import '../../domain/entities/player_history.dart';
 
@@ -111,6 +112,14 @@ class PlayerRepositoryImpl implements PlayerRepository {
               pa: row.pa,
               reputation: row.reputation,
               marketValue: row.marketValue,
+              uid: row.uid,
+              nationalityId: row.nationalityId,
+              nationality: row.nationality,
+              positionsDesc: row.positionsDesc,
+              attack: row.attack,
+              defense: row.defense,
+              physical: row.physical,
+              goalkeeping: row.goalkeeping,
             ),
           )
           .toList();
@@ -146,6 +155,14 @@ class PlayerRepositoryImpl implements PlayerRepository {
               pa: row.pa,
               reputation: row.reputation,
               marketValue: row.marketValue,
+              uid: row.uid,
+              nationalityId: row.nationalityId,
+              nationality: row.nationality,
+              positionsDesc: row.positionsDesc,
+              attack: row.attack,
+              defense: row.defense,
+              physical: row.physical,
+              goalkeeping: row.goalkeeping,
             ),
           )
           .toList();
@@ -205,6 +222,14 @@ class PlayerRepositoryImpl implements PlayerRepository {
               pa: row.pa,
               reputation: row.reputation,
               marketValue: row.marketValue,
+              uid: row.uid,
+              nationalityId: row.nationalityId,
+              nationality: row.nationality,
+              positionsDesc: row.positionsDesc,
+              attack: row.attack,
+              defense: row.defense,
+              physical: row.physical,
+              goalkeeping: row.goalkeeping,
             ),
           )
           .toList();
@@ -238,6 +263,53 @@ class PlayerRepositoryImpl implements PlayerRepository {
           pa: row.pa,
           reputation: row.reputation,
           marketValue: row.marketValue,
+          uid: row.uid,
+          nationalityId: row.nationalityId,
+          nationality: row.nationality,
+          positionsDesc: row.positionsDesc,
+          attack: row.attack,
+          defense: row.defense,
+          physical: row.physical,
+          goalkeeping: row.goalkeeping,
+        ),
+      );
+    } catch (e) {
+      return Left(CacheFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, PlayerFace?>> getPlayerFace(int playerId) async {
+    try {
+      final row = await (database.select(
+        database.playerFaces,
+      )..where((tbl) => tbl.playerId.equals(playerId))).getSingleOrNull();
+
+      if (row == null) return const Right(null);
+
+      return Right(
+        PlayerFace(
+          id: row.id,
+          playerId: row.playerId,
+          skinTone: row.skinTone,
+          faceType: row.faceType,
+          chinType: row.chinType,
+          faceBuild: row.faceBuild,
+          eyeShape: row.eyeShape,
+          eyeSpacing: row.eyeSpacing,
+          eyebrowType: row.eyebrowType,
+          noseType: row.noseType,
+          mouthType: row.mouthType,
+          earType: row.earType,
+          hairStyle: row.hairStyle,
+          hairColor: row.hairColor,
+          beardType: row.beardType,
+          beardColor: row.beardColor,
+          bodyBuild: row.bodyBuild,
+          freckles: row.freckles,
+          eyeColor: row.eyeColor,
+          mole: row.mole,
+          scar: row.scar,
         ),
       );
     } catch (e) {
@@ -258,6 +330,14 @@ class PlayerRepositoryImpl implements PlayerRepository {
         pa: Value(player.pa),
         reputation: Value(player.reputation),
         marketValue: Value(player.marketValue),
+        uid: Value(player.uid),
+        nationalityId: Value(player.nationalityId),
+        nationality: Value(player.nationality),
+        positionsDesc: Value(player.positionsDesc),
+        attack: Value(player.attack),
+        defense: Value(player.defense),
+        physical: Value(player.physical),
+        goalkeeping: Value(player.goalkeeping),
       );
       final id = await database.into(database.players).insert(companion);
       return Right(id);
@@ -280,6 +360,14 @@ class PlayerRepositoryImpl implements PlayerRepository {
         pa: Value(player.pa),
         reputation: Value(player.reputation),
         marketValue: Value(player.marketValue),
+        uid: Value(player.uid),
+        nationalityId: Value(player.nationalityId),
+        nationality: Value(player.nationality),
+        positionsDesc: Value(player.positionsDesc),
+        attack: Value(player.attack),
+        defense: Value(player.defense),
+        physical: Value(player.physical),
+        goalkeeping: Value(player.goalkeeping),
       );
       await database.update(database.players).replace(companion);
       return const Right(null);

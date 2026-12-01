@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 // Import tables
 import '../../features/office/domain/entities/office_staff.dart';
 import '../../features/players/data/datasources/tables/players_table.dart';
+import '../../features/players/data/datasources/tables/player_faces_table.dart';
 import '../../features/clubs/data/datasources/tables/clubs_table.dart';
 import '../../features/agents/data/datasources/tables/agents_table.dart';
 import '../../features/leagues/data/datasources/tables/leagues_table.dart';
@@ -28,6 +29,7 @@ part 'app_database.g.dart';
 @DriftDatabase(
   tables: [
     Players,
+    PlayerFaces,
     Clubs,
     Agents,
     Leagues,
@@ -48,8 +50,30 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
+  /// Testlerde bellek içi veritabanı ile çalışmak için.
+  AppDatabase.forTesting(QueryExecutor executor) : super(executor);
+
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      // Geliştirme aşaması: şema değişince temiz bir seed ile başla.
+      // Veri kaybı istemiyorsan burayı gerçek migration'a çevir.
+      await m.database.customStatement('PRAGMA foreign_keys = OFF');
+      for (final table in allTables) {
+        await m.database.customStatement(
+          'DROP TABLE IF EXISTS "${table.actualTableName}"',
+        );
+      }
+      await m.createAll();
+      await m.database.customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }
 
 LazyDatabase _openConnection() {

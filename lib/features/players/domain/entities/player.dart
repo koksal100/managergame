@@ -12,6 +12,16 @@ class Player extends Equatable {
   final int reputation;
   final int marketValue;
 
+  // Seed/source identity and extra player data.
+  final int? uid;
+  final int? nationalityId;
+  final String? nationality;
+  final String? positionsDesc;
+  final double? attack;
+  final double? defense;
+  final double? physical;
+  final double? goalkeeping;
+
   const Player({
     required this.id,
     required this.name,
@@ -23,12 +33,35 @@ class Player extends Equatable {
     required this.pa,
     required this.reputation,
     required this.marketValue,
+    this.uid,
+    this.nationalityId,
+    this.nationality,
+    this.positionsDesc,
+    this.attack,
+    this.defense,
+    this.physical,
+    this.goalkeeping,
   });
 
   @override
   List<Object?> get props => [
-    id, name, age, clubId, agentId, position, ca, pa, reputation, marketValue
+    id,
+    name,
+    age,
+    clubId,
+    agentId,
+    position,
+    ca,
+    pa,
+    reputation,
+    marketValue,
+    uid,
+    nationalityId,
+    nationality,
+    positionsDesc,
+    attack,
+    defense,
+    physical,
+    goalkeeping,
   ];
 }
-
-

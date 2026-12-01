@@ -3,25 +3,28 @@ import 'dart:math';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:drift/drift.dart';
 import '../database/app_database.dart';
-import '../../features/players/domain/enums/player_position.dart';
 import '../../features/players/domain/services/player_value_calculator.dart';
 import 'dtos.dart';
 
 class GameSeeder {
   final AppDatabase database;
   final Random _random = Random();
+  final Future<String> Function(String path)? _assetLoader;
 
-  GameSeeder(this.database);
+  GameSeeder(this.database, {Future<String> Function(String path)? assetLoader})
+    : _assetLoader = assetLoader;
 
   // Cache for agents to assign to players
   List<AgentsCompanion> _cachedAgents = [];
 
+  static const String _playersSeedPath = 'assets/data/players_seed.json';
+
   Future<void> seed() async {
     // 1. Load JSONs
     final countriesJson = await _loadJson('assets/data/countries.json');
+    final nationsJson = await _loadJson('assets/data/nations.json');
     final leaguesJson = await _loadJson('assets/data/leagues.json');
     final teamsJson = await _loadJson('assets/data/teams.json');
-    final namesJson = await _loadJson('assets/data/names.json');
 
     final countryDTOs = (countriesJson as List)
         .map((e) => CountryDTO.fromJson(e))
@@ -32,28 +35,20 @@ class GameSeeder {
     final teamDTOs = (teamsJson as List)
         .map((e) => TeamDTO.fromJson(e))
         .toList();
-    final namesDTO = NamesDTO.fromJson(namesJson);
 
-    // 2. Seed Countries
+    // 2. Seed Countries (league countries first, then all player nations)
     await _seedCountries(countryDTOs);
+    await _seedMissingNations(nationsJson as List<dynamic>);
 
     // 3. Seed Agents (Rivals) & User - BEFORE Players
     await _seedAgents(); // Populates _cachedAgents
     await seedUserAgent();
 
-    // 4. Seed Leagues and Clubs (and Players)
-    // 4. Seed Leagues and Clubs (and Players)
-    // Optimization: Wrap in transaction to speed up thousands of inserts
-    print('[GameSeeder] Starting Transaction for Leagues/Clubs/Players...');
-    final startTime = DateTime.now();
-
+    // 4. Seed Leagues, Clubs and the prepared player dataset.
     await database.transaction(() async {
-      await _seedLeaguesAndClubs(leagueDTOs, teamDTOs, namesDTO, countryDTOs);
+      final clubIds = await _seedLeaguesAndClubs(leagueDTOs, teamDTOs);
+      await _seedPlayers(clubIds);
     });
-
-    print(
-      '[GameSeeder] Transaction completed in ${DateTime.now().difference(startTime).inSeconds}s',
-    );
   }
 
   Future<void> _seedAgents() async {
@@ -136,7 +131,9 @@ class GameSeeder {
   }
 
   Future<dynamic> _loadJson(String path) async {
-    final String response = await rootBundle.loadString(path);
+    final String response = _assetLoader != null
+        ? await _assetLoader(path)
+        : await rootBundle.loadString(path);
     return json.decode(response);
   }
 
@@ -157,12 +154,43 @@ class GameSeeder {
     });
   }
 
-  Future<void> _seedLeaguesAndClubs(
+  /// Lig ülkeleri dışında kalan oyuncu milliyetlerini de `countries` tablosuna
+  /// ekler. Böylece milliyet seçimleri/ülke listeleri tüm veri setini kapsar.
+  Future<void> _seedMissingNations(List<dynamic> nations) async {
+    final existing = await database.select(database.countries).get();
+    final knownNames = existing.map((country) => country.name).toSet();
+
+    final additions = <CountriesCompanion>[];
+    for (final raw in nations) {
+      final nation = raw as Map<String, dynamic>;
+      final name = nation['name'] as String;
+      if (knownNames.contains(name)) continue;
+
+      final letters = name.replaceAll(RegExp(r'[^A-Za-z]'), '').toUpperCase();
+      final code = letters.padRight(3, 'X').substring(0, 3);
+
+      additions.add(
+        CountriesCompanion(
+          name: Value(name),
+          code: Value(code),
+          reputation: const Value(0),
+        ),
+      );
+    }
+
+    if (additions.isEmpty) return;
+    await database.batch((batch) {
+      batch.insertAll(database.countries, additions);
+    });
+  }
+
+  /// Returns a map of club name -> database id.
+  Future<Map<String, int>> _seedLeaguesAndClubs(
     List<LeagueDTO> leagues,
     List<TeamDTO> teams,
-    NamesDTO names,
-    List<CountryDTO> countries,
   ) async {
+    final clubIds = <String, int>{};
+
     for (var leagueDto in leagues) {
       // Find Country ID
       final country =
@@ -170,326 +198,239 @@ class GameSeeder {
                 ..where((tbl) => tbl.name.equals(leagueDto.nationality)))
               .getSingleOrNull();
 
-      if (country != null) {
-        // Create League
-        final leagueId = await database
-            .into(database.leagues)
-            .insert(
-              LeaguesCompanion(
-                name: Value(leagueDto.name),
-                countryId: Value(country.id),
-                reputation: Value(leagueDto.reputation),
-              ),
-            );
+      if (country == null) continue;
 
-        // Create Clubs for this League
-        for (var teamName in leagueDto.teamNames) {
-          // Find matching team details or use default
-          var teamDetail = teams.firstWhere(
-            (t) => t.name == teamName,
-            orElse: () => TeamDTO(
-              name: teamName,
-              reputation: (leagueDto.reputation * 0.9).toInt(),
-              wageBudget: 10000000,
-              transferBudget: 5000000,
+      // Create League
+      final leagueId = await database
+          .into(database.leagues)
+          .insert(
+            LeaguesCompanion(
+              name: Value(leagueDto.name),
+              countryId: Value(country.id),
+              reputation: Value(leagueDto.reputation),
             ),
           );
 
-          final clubId = await database
-              .into(database.clubs)
-              .insert(
-                ClubsCompanion(
-                  name: Value(teamDetail.name),
-                  leagueId: Value(leagueId),
-                  reputation: Value(teamDetail.reputation),
-                  wageBudget: Value(teamDetail.wageBudget),
-                  transferBudget: Value(teamDetail.transferBudget),
-                ),
-              );
+      // Create Clubs for this League
+      for (var teamName in leagueDto.teamNames) {
+        // Find matching team details or use default
+        var teamDetail = teams.firstWhere(
+          (t) => t.name == teamName,
+          orElse: () => TeamDTO(
+            name: teamName,
+            reputation: (leagueDto.reputation * 0.9).toInt(),
+            wageBudget: 10000000,
+            transferBudget: 5000000,
+          ),
+        );
 
-          // Generate Players
-          await _generatePlayersForClub(
-            clubId,
-            teamDetail,
-            names,
-            country.name,
-            countries,
-          );
-        }
+        final clubId = await database
+            .into(database.clubs)
+            .insert(
+              ClubsCompanion(
+                name: Value(teamDetail.name),
+                leagueId: Value(leagueId),
+                reputation: Value(teamDetail.reputation),
+                wageBudget: Value(teamDetail.wageBudget),
+                transferBudget: Value(teamDetail.transferBudget),
+              ),
+            );
+
+        clubIds[teamDetail.name] = clubId;
       }
     }
+
+    return clubIds;
   }
 
-  // Obsolete map removed
+  Future<void> _seedPlayers(Map<String, int> clubIds) async {
+    final seedJson = await _loadJson(_playersSeedPath);
+    final List<dynamic> records = seedJson as List;
+    final now = DateTime.now();
 
-  Future<void> _generatePlayersForClub(
-    int clubId,
-    TeamDTO club,
-    NamesDTO names,
-    String countryName,
-    List<CountryDTO> allCountries,
-  ) async {
-    // 25 Players total
-    await _createPlayers(
-      clubId,
-      club,
-      PlayerPosition.goalkeeper,
-      3,
-      names,
-      countryName,
-      allCountries,
-    );
-    await _createPlayers(
-      clubId,
-      club,
-      PlayerPosition.defender,
-      8,
-      names,
-      countryName,
-      allCountries,
-    );
-    await _createPlayers(
-      clubId,
-      club,
-      PlayerPosition.midfielder,
-      8,
-      names,
-      countryName,
-      allCountries,
-    );
-    await _createPlayers(
-      clubId,
-      club,
-      PlayerPosition.forward,
-      6,
-      names,
-      countryName,
-      allCountries,
-    );
-  }
+    final players = <PlayersCompanion>[];
+    final faces = <PlayerFacesCompanion>[];
+    final clubContracts = <ClubContractsCompanion>[];
+    final agentContracts = <AgentContractsCompanion>[];
+    final valueHistories = <ValueHistoriesCompanion>[];
+    final caHistories = <CurrentAbilityHistoriesCompanion>[];
 
-  Future<void> _createPlayers(
-    int clubId,
-    TeamDTO club,
-    PlayerPosition position,
-    int count,
-    NamesDTO names,
-    String clubCountryName,
-    List<CountryDTO> allCountries,
-  ) async {
-    for (int i = 0; i < count; i++) {
-      // 1. Nationality Logic
-      String playerNationality = clubCountryName;
-      if (_random.nextInt(100) >= 80) {
-        playerNationality =
-            allCountries[_random.nextInt(allCountries.length)].name;
+    var nextPlayerId = 1;
+
+    for (final raw in records) {
+      final record = raw as Map<String, dynamic>;
+      final clubName = record['club'] as String;
+      final clubId = clubIds[clubName];
+      if (clubId == null) {
+        throw StateError('Seed oyuncusunun kulübü bulunamadı: $clubName');
       }
 
-      // 2. Name Logic
-      final countryDto = allCountries.firstWhere(
-        (c) => c.name == playerNationality,
-        orElse: () => CountryDTO(
-          name: playerNationality,
-          code: 'XX',
-          reputation: 0,
-          nameSource: playerNationality,
-        ),
-      );
+      final uid = record['uid'] as int;
+      final age = record['age'] as int;
+      final ca = (record['ca'] as num).toDouble();
+      final pa = record['pa'] as int;
+      final position = record['position'] as String;
 
-      String nameSource = countryDto.nameSource;
-      if (!names.countries.containsKey(nameSource)) {
-        nameSource = 'England';
-      }
-
-      final nameSet = names.countries[nameSource]!;
-      final firstName = nameSet.names[_random.nextInt(nameSet.names.length)];
-      final lastName =
-          nameSet.surnames[_random.nextInt(nameSet.surnames.length)];
-
-      // --- 3. GÜNCELLENMİŞ MATEMATİKSEL MODEL ---
-
-      // A. YAŞ (16 - 38)
-      final age = 16 + _random.nextInt(23);
-
-      // B. YENİ DİNAMİK ORTALAMA (Dynamic Mean)
-      // Kulüp Gücü 57 ise -> Ortalama 60 olsun.
-      // Kulüp Gücü 96 ise -> Ortalama 85 olsun.
-      // Aradaki fark: 39 puanlık kulüp gücü farkı, 25 puanlık ortalama farkına denk geliyor.
-      double clubPower = club.reputation.toDouble().clamp(57.0, 96.0);
-
-      // FORMÜL: Başlangıç (60) + (KulüpGücüFarkı * (HedefAralık / KaynakAralık))
-      double dynamicMean = 60.0 + (clubPower - 57.0) * (25.0 / 55.0);
-
-      // C. GAUSS DAĞILIMI
-      // Standart sapmayı 6.5'te tutuyoruz.
-      double baseOvr = _nextGaussian(dynamicMean, 6.5);
-
-      // D. YAŞ PENALTISI
-      // (Yaş - 27)^2 / 22
-      double distFromPrime = (age - 27).abs().toDouble();
-      double agePenalty = (distFromPrime * distFromPrime) / 22.0;
-
-      // E. CA HESAPLAMA
-      int rawCa = (baseOvr - agePenalty).round();
-
-      // Alt limiti 57, üst limiti 96 ile sınırlıyoruz.
-      int ca = rawCa.clamp(57, 96);
-
-      // F. PA HESAPLAMA
-      final potentialGapRange = _potentialGapRangeForAge(age);
-      final potentialGap =
-          potentialGapRange.min +
-          _random.nextInt(potentialGapRange.max - potentialGapRange.min + 1);
-      int pa = (ca + potentialGap).clamp(ca, 99);
-
-      // --- MODEL SONU ---
-
-      // G. PİYASA DEĞERİ HESAPLAMA
-      int marketValue = PlayerValueCalculator.calculateMarketValue(
-        ca.toDouble(),
+      final marketValue = PlayerValueCalculator.calculateMarketValue(
+        ca,
         age,
-        position.shortName,
+        position,
         pa: pa,
       );
 
-      // --- NEW AGENT ASSIGNMENT LOGIC (Weighted Random) ---
-      int? assignedAgentId;
+      final playerId = nextPlayerId++;
 
-      // 5% Chance of NO AGENT (Free Agent in terms of representation)
-      bool hasAgent = _random.nextInt(100) >= 5;
+      final assignedAgentId = _pickAgentId(ca.round());
 
-      if (hasAgent && _cachedAgents.isNotEmpty) {
-        // 1. Calculate Weights
-        // Weight = 1 / (Distance + 1)^2
-        // Distance = |AgentRep - PlayerCA|
+      players.add(
+        PlayersCompanion(
+          id: Value(playerId),
+          name: Value(record['name'] as String),
+          age: Value(age),
+          clubId: Value(clubId),
+          agentId: Value(assignedAgentId),
+          position: Value(position),
+          ca: Value(ca),
+          pa: Value(pa),
+          reputation: Value(ca.round()),
+          marketValue: Value(marketValue),
+          uid: Value(uid),
+          nationalityId: Value(record['nationId'] as int),
+          nationality: Value(record['nationality'] as String),
+          positionsDesc: Value(record['positionsDesc'] as String),
+          attack: Value((record['attack'] as num).toDouble()),
+          defense: Value((record['defense'] as num).toDouble()),
+          physical: Value((record['physical'] as num).toDouble()),
+          goalkeeping: Value((record['goalkeeping'] as num).toDouble()),
+        ),
+      );
 
-        Map<int, double> agentWeights = {};
-        double totalWeight = 0;
-
-        for (var agent in _cachedAgents) {
-          int agentRep = agent.reputation.value;
-
-          // Players prefer agents slightly better than themselves, but not too high
-          // Ideal target is AgentRep = PlayerCA + 5
-          double distance = (agentRep - (ca + 5)).abs().toDouble();
-
-          // Formula: Higher weight for lower distance
-          // RELAXED FORMULA: Power of 2.0 and base offset of 20.0
-          // This creates a much flatter curve, allowing more "reach" for agents
-          double weight = 100000.0 / pow(distance + 20.0, 2.0);
-
-          agentWeights[agent.id.value] = weight;
-          totalWeight += weight;
-        }
-
-        // 2. Roulette Wheel Selection
-        double randomPoint = _random.nextDouble() * totalWeight;
-        double currentSum = 0;
-
-        for (var entry in agentWeights.entries) {
-          currentSum += entry.value;
-          if (currentSum >= randomPoint) {
-            assignedAgentId = entry.key;
-            break;
-          }
-        }
-
-        // Fallback (Precision errors)
-        assignedAgentId ??= _cachedAgents.first.id.value;
-      }
-
-      // FALLBACK: If no cached agents (shouldn't happen), use random
-      // Or leave null if you want free agents. But for now we assign.
-
-      final playerId = await database
-          .into(database.players)
-          .insert(
-            PlayersCompanion(
-              name: Value('$firstName $lastName'),
-              age: Value(age),
-              position: Value(position.shortName),
-              clubId: Value(clubId),
-              ca: Value(ca.toDouble()),
-              pa: Value(pa),
-              reputation: Value(ca),
-              marketValue: Value(marketValue),
-              agentId: Value(assignedAgentId),
-            ),
-          );
-
-      // Value History (Initial)
-      await database
-          .into(database.valueHistories)
-          .insert(
-            ValueHistoriesCompanion(
-              playerId: Value(playerId),
-              season: const Value(1),
-              week: const Value(1),
-              value: Value(marketValue.toDouble()),
-            ),
-          );
-
-      // CA History (Initial)
-      await database
-          .into(database.currentAbilityHistories)
-          .insert(
-            CurrentAbilityHistoriesCompanion(
-              playerId: Value(playerId),
-              season: const Value(1),
-              week: const Value(1),
-              ca: Value(ca.toDouble()),
-            ),
-          );
+      faces.add(
+        PlayerFacesCompanion(
+          playerId: Value(playerId),
+          skinTone: Value(record['skinTone'] as String),
+          faceType: Value(record['faceType'] as String),
+          chinType: Value(record['chinType'] as String),
+          faceBuild: Value(record['faceBuild'] as String),
+          eyeShape: Value(record['eyeShape'] as String),
+          eyeSpacing: Value(record['eyeSpacing'] as String),
+          eyebrowType: Value(record['eyebrowType'] as String),
+          noseType: Value(record['noseType'] as String),
+          mouthType: Value(record['mouthType'] as String),
+          earType: Value(record['earType'] as String),
+          hairStyle: Value(record['hairStyle'] as String),
+          hairColor: Value(record['hairColor'] as String),
+          beardType: Value(record['beardType'] as String),
+          beardColor: Value(record['beardColor'] as String),
+          bodyBuild: Value(record['bodyBuild'] as String),
+          freckles: Value(record['freckles'] as String),
+          eyeColor: Value(record['eyeColor'] as String),
+          mole: Value(record['mole'] as String?),
+          scar: Value(record['scar'] as String?),
+        ),
+      );
 
       // --- CONTRACT GENERATION ---
-
-      // 1. Club Contract
-      // Salary estimation: ~10-20% of Market Value per year, divided by 52 weeks?
-      // Simplified: Market Value / 200 (Roughly)
-      int weeklySalary = (marketValue / 200).round();
-      if (weeklySalary < 500) weeklySalary = 500; // Minimum wage
-
-      // Duration: 1 to 5 years from now
-      final now = DateTime.now();
-      final contractYears = 1 + _random.nextInt(5);
+      final contractRandom = Random(uid);
+      final weeklySalary = max(500, (marketValue / 200).round());
+      final contractYears = 1 + contractRandom.nextInt(5);
       final endDate = now.add(Duration(days: 365 * contractYears));
 
-      await database
-          .into(database.clubContracts)
-          .insert(
-            ClubContractsCompanion(
-              clubId: Value(clubId),
-              playerId: Value(playerId),
-              weeklySalary: Value(weeklySalary),
-              startDate: Value(now),
-              endDate: Value(endDate),
-              status: const Value('active'),
-              releaseClause: Value((marketValue * 1.5).round()), // Optional
-            ),
-          );
+      clubContracts.add(
+        ClubContractsCompanion(
+          clubId: Value(clubId),
+          playerId: Value(playerId),
+          weeklySalary: Value(weeklySalary),
+          startDate: Value(now),
+          endDate: Value(endDate),
+          status: const Value('active'),
+          releaseClause: Value((marketValue * 1.5).round()),
+        ),
+      );
 
-      // 2. Agent Contract (If assigned)
       if (assignedAgentId != null) {
-        await database
-            .into(database.agentContracts)
-            .insert(
-              AgentContractsCompanion(
-                agentId: Value(assignedAgentId),
-                playerId: Value(playerId),
-                startDate: Value(now),
-                endDate: Value(
-                  now.add(const Duration(days: 365 * 2)),
-                ), // Agents usually 2 years
-                feePercentage: const Value(10.0), // Standard 10%
-                wage: const Value(
-                  0.0,
-                ), // Unused legacy field or remove? Keeping for now to avoid compilation error if user hasn't cleaned table
-                releaseClause: const Value(0.0), // Legacy
-                status: const Value('Active'),
-              ),
-            );
+        agentContracts.add(
+          AgentContractsCompanion(
+            agentId: Value(assignedAgentId),
+            playerId: Value(playerId),
+            startDate: Value(now),
+            endDate: Value(now.add(const Duration(days: 365 * 2))),
+            feePercentage: const Value(10.0),
+            wage: const Value(0.0),
+            releaseClause: const Value(0.0),
+            status: const Value('Active'),
+          ),
+        );
       }
+
+      valueHistories.add(
+        ValueHistoriesCompanion(
+          playerId: Value(playerId),
+          season: const Value(1),
+          week: const Value(1),
+          value: Value(marketValue.toDouble()),
+        ),
+      );
+
+      caHistories.add(
+        CurrentAbilityHistoriesCompanion(
+          playerId: Value(playerId),
+          season: const Value(1),
+          week: const Value(1),
+          ca: Value(ca),
+        ),
+      );
     }
+
+    await _insertChunked(database.players, players);
+    await _insertChunked(database.playerFaces, faces);
+    await _insertChunked(database.clubContracts, clubContracts);
+    await _insertChunked(database.agentContracts, agentContracts);
+    await _insertChunked(database.valueHistories, valueHistories);
+    await _insertChunked(database.currentAbilityHistories, caHistories);
+  }
+
+  Future<void> _insertChunked<T extends Object>(
+    TableInfo table,
+    List<Insertable<T>> rows, {
+    int chunkSize = 500,
+  }) async {
+    for (var i = 0; i < rows.length; i += chunkSize) {
+      final end = min(i + chunkSize, rows.length);
+      final chunk = rows.sublist(i, end);
+      await database.batch((batch) {
+        batch.insertAll(table, chunk);
+      });
+    }
+  }
+
+  /// Weighted random agent pick. Players prefer agents slightly better than
+  /// themselves; ideal target is `agentRep == ca + 5`.
+  int? _pickAgentId(int ca) {
+    // 5% chance of no agent (free agent in terms of representation).
+    if (_random.nextInt(100) < 5) return null;
+    if (_cachedAgents.isEmpty) return null;
+
+    final weights = <int, double>{};
+    double totalWeight = 0;
+
+    for (final agent in _cachedAgents) {
+      final agentRep = agent.reputation.value;
+      final distance = (agentRep - (ca + 5)).abs().toDouble();
+      final weight = 100000.0 / pow(distance + 20.0, 2.0);
+      weights[agent.id.value] = weight;
+      totalWeight += weight;
+    }
+
+    final randomPoint = _random.nextDouble() * totalWeight;
+    double currentSum = 0;
+
+    for (final entry in weights.entries) {
+      currentSum += entry.value;
+      if (currentSum >= randomPoint) return entry.key;
+    }
+
+    return _cachedAgents.first.id.value;
   }
 
   Future<void> seedFixtures() async {
@@ -551,36 +492,5 @@ class GameSeeder {
         }
       }
     }
-  }
-
-  ({int min, int max}) _potentialGapRangeForAge(int age) {
-    if (age <= 16) return (min: 5, max: 20);
-    if (age <= 18) {
-      final t = (age - 16) / 2;
-      return (min: 5, max: _lerpInt(20, 15, t));
-    }
-    if (age <= 26) {
-      final t = (age - 18) / 8;
-      final minGap = _lerpInt(5, 0, t);
-      final maxGap = _lerpInt(15, 2, t);
-      return (min: minGap, max: max(minGap, maxGap));
-    }
-    if (age <= 30) {
-      final t = (age - 26) / 4;
-      return (min: 0, max: _lerpInt(2, 0, t));
-    }
-    return (min: 0, max: 0);
-  }
-
-  int _lerpInt(int start, int end, double t) {
-    return (start + ((end - start) * t)).round();
-  }
-
-  // Yardımcı Fonksiyon (Aynı kalacak)
-  double _nextGaussian(double mean, double stdDev) {
-    var u1 = 1.0 - _random.nextDouble();
-    var u2 = 1.0 - _random.nextDouble();
-    var randStdNormal = sqrt(-2.0 * log(u1)) * sin(2.0 * pi * u2);
-    return mean + stdDev * randStdNormal;
   }
 }
